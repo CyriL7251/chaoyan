@@ -3,16 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHAOYAN · 圣诞拆毛线</title>
+  <title>贵州千户苗寨 · 3D奇幻夜奔</title>
   <style>
-    :root {
-      --bg-top: #0b162c;
-      --bg-mid: #162a47;
-      --bg-bot: #113a2d;
-      --piece-w: 42px;
-      --piece-h: 44px;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -20,7 +12,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     html, body {
@@ -28,1212 +20,1454 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #060d1a;
+      background: #060a14;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       color: #ffffff;
     }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* 手机全屏，电脑端居中预览 */
-    .game-shell {
+    #gameWrap {
+      position: relative;
       width: 100%;
-      max-width: 430px;
       height: 100vh;
       height: 100dvh;
-      max-height: 860px;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bot) 100%);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      max-width: 500px;
+      margin: 0 auto;
       overflow: hidden;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      background: #0d1628;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
     }
 
-    @media (min-width: 480px) {
-      .game-shell {
-        height: 94vh;
-        border-radius: 28px;
-        border: 4px solid rgba(255, 255, 255, 0.14);
-      }
-    }
-
-    #snowCanvas {
-      position: absolute;
-      inset: 0;
+    canvas {
+      display: block;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-      z-index: 1;
     }
 
-    /* 拆毛线飞线层 */
-    #fxLayer {
+    /* 顶部 HUD */
+    .hud {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    /* 顶部栏 */
-    .hud-top {
-      width: 100%;
-      padding: 10px 14px 4px;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      z-index: 6;
-      flex-shrink: 0;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
     }
 
-    .brand-tag {
+    .hud-left {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 5px 11px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fde68a;
     }
 
-    .brand-name {
-      background: #ef4444;
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 8px;
-      font-size: 11px;
-      letter-spacing: 0.6px;
-    }
-
-    .hud-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.13);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* IP 看板气泡 */
-    .mascot-bar {
-      width: 100%;
-      padding: 2px 14px 4px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 6;
-      flex-shrink: 0;
-    }
-
-    .mascot-avatar {
-      width: 50px;
-      height: 54px;
-      flex-shrink: 0;
-      animation: floatGhost 2.5s ease-in-out infinite;
-    }
-
-    @keyframes floatGhost {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-
-    .speech-bubble {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.94);
-      color: #1e293b;
-      padding: 7px 11px;
+    .dist-box {
+      background: rgba(10, 18, 34, 0.62);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 220, 150, 0.3);
       border-radius: 14px;
-      border-top-left-radius: 4px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .dist-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fde68a;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dist-unit {
       font-size: 12px;
       font-weight: 600;
-      line-height: 1.35;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      color: #cbd5e1;
     }
 
-    .stat-mini {
+    .status-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .zone-pill {
+      display: inline-block;
+      background: rgba(185, 28, 28, 0.76);
+      border: 1px solid rgba(252, 165, 165, 0.35);
+      border-radius: 20px;
+      padding: 3px 9px;
       font-size: 11px;
-      color: #64748b;
-      margin-top: 2px;
-      font-weight: 500;
+      font-weight: 700;
+      color: #fef2f2;
     }
 
-    /* 棋盘自适应容器 */
-    .board-wrap {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
+    .shield-pill {
+      display: inline-block;
+      background: rgba(14, 116, 144, 0.8);
+      border: 1px solid rgba(103, 232, 249, 0.55);
+      border-radius: 20px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cffafe;
+      transition: all 0.25s;
+    }
+
+    .shield-pill.off {
+      background: rgba(51, 65, 85, 0.65);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .coin-box {
+      background: rgba(10, 18, 34, 0.62);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 220, 150, 0.3);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sound-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(10, 18, 34, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 4;
-      position: relative;
     }
 
-    .board {
-      width: 340px;
-      height: 364px;
-      position: relative;
-      transform-origin: center center;
-    }
-
-    /* 棋盘底部隐约的针织圣诞树 & IP 蓝图 */
-    .tree-blueprint {
+    /* 菜单与结算浮层 */
+    .overlay {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.28;
-      z-index: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 24px 20px calc(28px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(8, 14, 28, 0.12) 0%, rgba(8, 14, 28, 0.42) 55%, rgba(8, 14, 28, 0.88) 100%);
+      transition: opacity 0.35s ease;
     }
 
-    /* 毛线织块（棋盘上） */
-    .yarn-piece {
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .title-header {
       position: absolute;
-      width: var(--piece-w);
-      height: var(--piece-h);
-      border-radius: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.14s ease, filter 0.18s ease;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.38);
-    }
-
-    .yarn-piece svg {
+      top: calc(54px + env(safe-area-inset-top));
+      text-align: center;
       width: 100%;
-      height: 100%;
-      display: block;
+      padding: 0 20px;
       pointer-events: none;
     }
 
-    .yarn-piece:active:not(.blocked) {
-      transform: scale(0.9);
+    .title-sub {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fde68a;
+      background: rgba(180, 83, 9, 0.6);
+      border: 1px solid rgba(253, 230, 138, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
     }
 
-    .yarn-piece.blocked {
-      filter: brightness(0.42) saturate(0.6);
-      cursor: not-allowed;
-    }
-
-    /* 暂存区 */
-    .holding-area {
-      height: 46px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      z-index: 6;
-      flex-shrink: 0;
+    .title-main {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
       margin-bottom: 4px;
     }
 
-    /* 毛线球（暂存区 & 毛线筐内） */
-    .yarn-ball {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.38));
+    .title-desc {
+      font-size: 13px;
+      color: #e2e8f0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
 
-    .yarn-ball svg {
-      width: 40px;
-      height: 40px;
-      display: block;
+    .panel {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
-    .yarn-ball.pop-in {
-      animation: popBall 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .yarn-ball.clearing {
-      animation: clearBall 0.24s ease forwards;
-    }
-
-    @keyframes popBall {
-      from { transform: scale(0.45); opacity: 0.4; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes clearBall {
-      0% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.26); filter: brightness(1.45); }
-      100% { transform: scale(0); opacity: 0; }
-    }
-
-    /* 底部 6 格毛线筐 */
-    .basket-container {
-      width: calc(100% - 20px);
-      max-width: 344px;
-      height: 58px;
-      background: linear-gradient(180deg, #7c4a21 0%, #4a2b11 100%);
-      border: 3px solid #f59e0b;
-      border-radius: 18px;
-      padding: 6px 8px;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      z-index: 6;
-      flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .basket-slot {
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.26);
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .basket-slot .yarn-ball {
-      cursor: default;
-    }
-
-    /* 道具栏 */
-    .props-bar {
-      width: calc(100% - 20px);
-      max-width: 344px;
+    .controls-tip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 10px 0 14px;
-      z-index: 6;
-      flex-shrink: 0;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #cbd5e1;
     }
 
-    .prop-btn {
-      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
-      border: 2px solid #fca5a5;
-      border-bottom: 4px solid #7f1d1d;
-      color: #fff;
-      border-radius: 14px;
-      padding: 8px 4px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: transform 0.12s;
-    }
-
-    .prop-btn:active:not(:disabled) { transform: translateY(2px); }
-    .prop-btn:disabled {
-      background: #475569;
-      border-color: #64748b;
-      border-bottom-color: #334155;
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .prop-badge {
-      background: #fde047;
-      color: #78350f;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
+    .tip-item {
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 10px;
+      padding: 8px 4px;
     }
 
-    /* 弹窗 */
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 13, 26, 0.84);
-      backdrop-filter: blur(6px);
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+    .tip-item strong {
+      display: block;
+      font-size: 14px;
+      color: #fde68a;
+      margin-bottom: 2px;
     }
 
-    .modal-overlay.hidden { display: none; }
-
-    .modal-card {
+    .btn-run {
       width: 100%;
-      max-width: 320px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      color: #0f172a;
-      border-radius: 24px;
-      padding: 24px 20px;
-      text-align: center;
-      border: 4px solid #fde68a;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      animation: popBall 0.28s ease;
-    }
-
-    .modal-ghost {
-      width: 92px;
-      height: 100px;
-      margin: 0 auto 8px;
-    }
-
-    .modal-title-tag {
-      display: inline-block;
-      background: #fee2e2;
-      color: #b91c1c;
-      font-size: 11px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+      color: #fff;
+      font-size: 17px;
       font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 20px;
       letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-
-    .modal-card h2 {
-      font-size: 20px;
-      color: #0f172a;
-      margin-bottom: 8px;
-    }
-
-    .modal-card p {
-      font-size: 13px;
-      color: #475569;
-      line-height: 1.6;
-      margin-bottom: 16px;
-    }
-
-    .color-legend {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .legend-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #18181b;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      border: none;
-      border-bottom: 4px solid #14532d;
-      color: #fff;
-      font-size: 15.5px;
-      font-weight: 800;
-      padding: 12px;
-      border-radius: 14px;
       cursor: pointer;
-      margin-bottom: 8px;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45);
     }
 
-    .btn-primary:active { transform: translateY(2px); }
+    .btn-run:active { transform: scale(0.97); }
 
-    .btn-gold {
+    .btn-share {
       width: 100%;
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      border: none;
-      border-bottom: 4px solid #92400e;
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 800;
+      margin-top: 10px;
       padding: 11px;
-      border-radius: 14px;
-      cursor: pointer;
-      margin-bottom: 8px;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: #e2e8f0;
-      border: none;
-      color: #334155;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 10px;
-      border-radius: 12px;
       cursor: pointer;
     }
 
-    .hidden { display: none !important; }
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .score-cell {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .score-cell span {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .score-cell strong {
+      font-size: 20px;
+      color: #fde68a;
+    }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: #0b1322;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(253, 230, 138, 0.2);
+      border-top-color: #f59e0b;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toastBanner {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #fde68a;
+      color: #fde68a;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
   </style>
 </head>
 <body>
 
-<div class="game-shell" id="gameShell">
-  <canvas id="snowCanvas"></canvas>
-  <svg id="fxLayer"></svg>
-
-  <!-- 顶部栏 -->
-  <div class="hud-top">
-    <div class="brand-tag">
-      <span class="brand-name">CHAOYAN</span>
-      <span id="levelLabel">第1关 · 小毛线树</span>
-    </div>
-    <div class="hud-actions">
-      <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="声音">🔊</button>
-      <button class="icon-btn" onclick="restartCurrentLevel()" title="重玩本关">🔄</button>
-    </div>
+<div id="gameWrap">
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-size: 14px; color: #fde68a; font-weight: 700;">正在点亮西江千户苗寨万家灯火...</div>
+    <div id="loadErr" style="font-size: 12px; color: #94a3b8;">首次加载 3D 引擎约需 2~4 秒</div>
   </div>
 
-  <!-- IP 看板 -->
-  <div class="mascot-bar">
-    <div class="mascot-avatar" id="mascotBox"></div>
-    <div class="speech-bubble">
-      <div id="speechText">圣诞节来帮我拆毛线吧！3 个同色毛线球就能卷走哦~</div>
-      <div class="stat-mini">待拆毛线：<strong id="remainCount">24</strong> 团 ｜ 用时：<strong id="timerText">00:00</strong></div>
-    </div>
-  </div>
-
-  <!-- 圣诞树毛线棋盘 -->
-  <div class="board-wrap" id="boardWrap">
-    <div class="board" id="board">
-      <!-- 背景针织圣诞树与幽灵轮廓 -->
-      <svg class="tree-blueprint" viewBox="0 0 340 364" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="170,18 46,242 294,242" fill="none" stroke="#86efac" stroke-width="3" stroke-dasharray="7 6"/>
-        <rect x="140" y="242" width="60" height="54" rx="6" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="6 5"/>
-        <!-- 隐藏在树中心的 CHAOYAN 幽灵剪影 -->
-        <path d="M168 92 C142 92 132 115 133 145 C133 166 131 180 135 188 C139 193 147 190 151 185 C156 179 162 179 167 185 C172 190 179 187 182 182 C186 177 190 181 194 186 C198 192 206 189 208 181 C209 166 207 143 206 123 C205 100 191 92 168 92 Z"
-              fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 4"/>
-      </svg>
-      <div id="piecesLayer"></div>
-    </div>
-  </div>
-
-  <!-- 暂存区 -->
-  <div class="holding-area" id="holdingArea"></div>
-
-  <!-- 底部 6 格毛线筐 -->
-  <div class="basket-container" id="basketContainer">
-    <div class="basket-slot"></div>
-    <div class="basket-slot"></div>
-    <div class="basket-slot"></div>
-    <div class="basket-slot"></div>
-    <div class="basket-slot"></div>
-    <div class="basket-slot"></div>
-  </div>
-
-  <!-- 道具栏 -->
-  <div class="props-bar">
-    <button class="prop-btn" id="btnMoveOut" onclick="useMoveOut()">
-      📤 移出 <span class="prop-badge" id="cntMoveOut">1</span>
-    </button>
-    <button class="prop-btn" id="btnUndo" onclick="useUndo()">
-      ↩️ 撤回 <span class="prop-badge" id="cntUndo">1</span>
-    </button>
-    <button class="prop-btn" id="btnShuffle" onclick="useShuffle()">
-      🔀 洗牌 <span class="prop-badge" id="cntShuffle">1</span>
-    </button>
-  </div>
-
-  <!-- 弹窗 -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-card">
-      <div class="modal-ghost" id="modalGhost"></div>
-      <div class="modal-title-tag">CHAOYAN 圣诞特别版</div>
-      <h2 id="modalTitle">圣诞拆毛线</h2>
-      <p id="modalDesc">点击树上亮起的毛线块，拆成毛线球放进下方 6 格线筐。<br>凑齐 <b>3 个同色毛线球</b> 即可消除，一起拆完整棵圣诞树吧！</p>
-      <div class="color-legend" id="colorLegend">
-        <div class="legend-dot" style="background:#ef4444" title="圣诞红"></div>
-        <div class="legend-dot" style="background:#22c55e" title="松叶绿"></div>
-        <div class="legend-dot" style="background:#f59e0b" title="星光金"></div>
-        <div class="legend-dot" style="background:#f8fafc" title="幽灵白"></div>
+  <div class="hud">
+    <div class="hud-left">
+      <div class="dist-box">
+        <span class="dist-num" id="distText">0</span><span class="dist-unit">米</span>
       </div>
-      <button class="btn-primary" id="modalPrimaryBtn" onclick="startGame()">开始拆毛线 🧶</button>
-      <button class="btn-gold hidden" id="modalReviveBtn" onclick="reviveGame()">👻 幽灵施法复活（移出3个）</button>
-      <button class="btn-secondary hidden" id="modalSecondaryBtn" onclick="restartFullGame()">从第 1 关重来</button>
+      <div class="status-row">
+        <div class="zone-pill" id="zoneText">🏮 西江千户苗寨 · 山谷灯火</div>
+        <div class="shield-pill" id="shieldBadge">🛡️ 玉灵护体</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="coin-box">🪙 <span id="coinText">0</span></div>
+      <button class="sound-btn" id="soundBtn">🔊</button>
+    </div>
+  </div>
+
+  <div id="toastBanner"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="title-header" id="titleHeader">
+      <div class="title-sub">GUIZHOU · XIJIANG MIAO VILLAGE</div>
+      <div class="title-main">千户苗寨夜奔</div>
+      <div class="title-desc">依山叠翠吊脚楼 · 万家灯火奇幻之旅</div>
+    </div>
+
+    <div class="panel" id="startPanel">
+      <div class="controls-tip">
+        <div class="tip-item"><strong>⬅️ ➡️</strong>左右滑换道</div>
+        <div class="tip-item"><strong>⬆️</strong>上滑跳跃</div>
+        <div class="tip-item"><strong>⬇️</strong>下滑Q弹潜行</div>
+      </div>
+      <div style="font-size:12px; color:#bae6fd; margin-bottom:10px;">
+        ✨ 开局自带 <b>1 次玉灵护体</b>，撞到障碍自动护身一次
+      </div>
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:12px;">
+        最高纪录：<strong id="bestStartText" style="color:#fde68a;">0 米</strong>
+      </div>
+      <button class="btn-run" id="startBtn">开启苗寨夜奔 🏮</button>
+    </div>
+
+    <div class="panel" id="gameOverPanel" style="display:none;">
+      <div style="font-size:19px; font-weight:800; color:#fca5a5;">旅程暂停啦！🏮</div>
+      <div class="score-grid">
+        <div class="score-cell"><span>奔跑距离</span><strong id="finalDist">0 m</strong></div>
+        <div class="score-cell"><span>收集苗银币</span><strong id="finalCoins">0</strong></div>
+      </div>
+      <div style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">
+        历史最高：<strong id="bestOverText" style="color:#fde68a;">0 m</strong>
+      </div>
+      <button class="btn-run" id="retryBtn">再来一局 🔥</button>
+      <button class="btn-share" id="shareBtn">复制战绩发朋友圈/群里 📋</button>
     </div>
   </div>
 </div>
 
 <script>
   // =========================================================================
-  // 1. CHAOYAN 小幽灵 IP & 4色毛线矢量绘制
+  // 1. 多线路加载 Three.js
   // =========================================================================
-  let svgIdSeed = 1;
-
-  function getChaoyanGhostSVG(santaHat = false) {
-    const cid = 'eye_' + (++svgIdSeed);
-    return `
-      <svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="56" cy="96" rx="29" ry="6" fill="rgba(0,0,0,0.3)"/>
-        <path d="M47 16 C28 16 20 33 21 56 C21 71 19 82 22 88 C24 91 31 90 34 86 C38 81 42 81 46 86 C50 90 55 88 57 84 C60 80 63 83 66 87 C69 91 76 89 77 83 C78 72 76 55 75 40 C74 23 64 16 47 16 Z"
-              fill="#ffffff" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round"/>
-        <path d="M62 22 C70 29 72 44 72 64 C72 76 74 83 71 86 C68 88 65 84 62 81 C58 83 54 87 49 85 C58 81 64 73 65 55 C66 39 64 28 57 20 Z"
-              fill="#e4e4e7"/>
-        <path d="M52 21 C58 21 63 23 66 27" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-        <defs><clipPath id="${cid}"><ellipse cx="39" cy="46" rx="13.5" ry="16"/></clipPath></defs>
-        <ellipse cx="39" cy="46" rx="13.5" ry="16" fill="#ffffff" stroke="#18181b" stroke-width="2.6"/>
-        <g clip-path="url(#${cid})">
-          <rect x="28" y="39" width="11" height="20" rx="5" fill="#09090b"/>
-          <path d="M23 30 L55 30 L55 41 Q39 39 23 41 Z" fill="#f1f5f9" stroke="#18181b" stroke-width="2.2"/>
-        </g>
-        <ellipse cx="39" cy="46" rx="13.5" ry="16" fill="none" stroke="#18181b" stroke-width="2.6"/>
-        ${santaHat ? `
-          <path d="M30 22 C35 6 58 2 70 15 C64 16 58 21 55 24 Z" fill="#ef4444" stroke="#18181b" stroke-width="2.6" stroke-linejoin="round"/>
-          <circle cx="71" cy="16" r="5" fill="#ffffff" stroke="#18181b" stroke-width="2.2"/>
-          <rect x="27" y="19" width="32" height="8" rx="4" transform="rotate(-6 43 23)" fill="#ffffff" stroke="#18181b" stroke-width="2.4"/>
-        ` : ''}
-      </svg>
-    `;
-  }
-
-  // 4 种圣诞毛线配色定义
-  const YARN_COLORS = [
-    { id: 0, name: "圣诞红", main: "#ef4444", dark: "#b91c1c", light: "#fca5a5", stroke: "#7f1d1d" },
-    { id: 1, name: "松叶绿", main: "#22c55e", dark: "#15803d", light: "#86efac", stroke: "#14532d" },
-    { id: 2, name: "星光金", main: "#f59e0b", dark: "#b45309", light: "#fde68a", stroke: "#78350f" },
-    { id: 3, name: "幽灵白", main: "#f8fafc", dark: "#cbd5e1", light: "#ffffff", stroke: "#1e293b" }
+  const CDN_LIST = [
+    "https://cdn.bootcdn.net/ajax/libs/three.js/0.149.0/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"
   ];
 
-  // 棋盘上的毛线织块 SVG（带针织纹路 + 白色款带 CHAOYAN 幽灵单眼）
-  function getYarnPieceSVG(colorId) {
-    const c = YARN_COLORS[colorId];
-    const cid = 'yp_' + (++svgIdSeed);
-    const ghostEye = colorId === 3 ? `
-      <defs><clipPath id="${cid}"><ellipse cx="20" cy="23" rx="8.5" ry="10"/></clipPath></defs>
-      <ellipse cx="20" cy="23" rx="8.5" ry="10" fill="#ffffff" stroke="#18181b" stroke-width="2"/>
-      <g clip-path="url(#${cid})">
-        <rect x="13" y="19" width="7" height="12" rx="3.2" fill="#09090b"/>
-        <path d="M10 12 L30 12 L30 20 Q20 18.5 10 20 Z" fill="#e2e8f0" stroke="#18181b" stroke-width="1.6"/>
-      </g>
-      <ellipse cx="20" cy="23" rx="8.5" ry="10" fill="none" stroke="#18181b" stroke-width="2"/>
-    ` : `
-      <!-- 针织纹路 -->
-      <path d="M8 14 Q21 9 34 14 M8 22 Q21 17 34 22 M8 30 Q21 25 34 30" fill="none" stroke="${c.light}" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
-      <path d="M12 10 L16 34 M26 10 L30 34" fill="none" stroke="${c.dark}" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
-    `;
-
-    return `
-      <svg viewBox="0 0 42 44" xmlns="http://www.w3.org/2000/svg">
-        <!-- 底部立体厚度 -->
-        <rect x="1" y="4" width="40" height="39" rx="12" fill="${c.dark}" stroke="${c.stroke}" stroke-width="2"/>
-        <!-- 毛线织块主体 -->
-        <rect x="1" y="1" width="40" height="37" rx="12" fill="${c.main}" stroke="${c.stroke}" stroke-width="2"/>
-        <!-- 侧边毛线小绒毛细节 -->
-        <path d="M35 7 C39 5 41 9 38 12" fill="none" stroke="${c.stroke}" stroke-width="1.8" stroke-linecap="round"/>
-        ${ghostEye}
-      </svg>
-    `;
+  function loadThreeJS(index = 0) {
+    if (index >= CDN_LIST.length) {
+      document.getElementById('loadErr').innerHTML = "3D 引擎加载失败，请检查网络连接后刷新重试。";
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = CDN_LIST[index];
+    s.onload = () => {
+      if (window.THREE) initGameEngine();
+      else loadThreeJS(index + 1);
+    };
+    s.onerror = () => loadThreeJS(index + 1);
+    document.head.appendChild(s);
   }
-
-  // 毛线筐/暂存区里的圆滚滚毛线球 SVG
-  function getYarnBallSVG(colorId) {
-    const c = YARN_COLORS[colorId];
-    const cid = 'yb_' + (++svgIdSeed);
-    const eyeOverlay = colorId === 3 ? `
-      <defs><clipPath id="${cid}"><ellipse cx="18" cy="21" rx="7" ry="8.5"/></clipPath></defs>
-      <ellipse cx="18" cy="21" rx="7" ry="8.5" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
-      <g clip-path="url(#${cid})">
-        <rect x="12" y="17" width="6" height="10" rx="2.8" fill="#09090b"/>
-        <path d="M9 12 L27 12 L27 18 Q18 17 9 18 Z" fill="#e2e8f0" stroke="#18181b" stroke-width="1.5"/>
-      </g>
-      <ellipse cx="18" cy="21" rx="7" ry="8.5" fill="none" stroke="#18181b" stroke-width="1.8"/>
-    ` : `
-      <path d="M7 16 Q20 10 33 16 M6 24 Q20 18 34 24 M11 8 Q18 22 11 33 M28 8 Q22 22 29 33"
-            fill="none" stroke="${c.light}" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-    `;
-
-    return `
-      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="20" cy="20" r="17" fill="${c.main}" stroke="${c.stroke}" stroke-width="2.2"/>
-        <path d="M8 31 A17 17 0 0 0 34 11" fill="none" stroke="${c.dark}" stroke-width="4" opacity="0.35"/>
-        ${eyeOverlay}
-        <!-- 翘起的一小截毛线头 -->
-        <path d="M33 28 Q38 30 37 35" fill="none" stroke="${c.main}" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-    `;
-  }
+  loadThreeJS(0);
 
   // =========================================================================
-  // 2. 轻量合成音效
+  // 2. 合成音效
   // =========================================================================
-  let soundEnabled = true;
+  let soundOn = true;
   let audioCtx = null;
 
-  function playTone(freq, dur, type = 'sine', vol = 0.11, delay = 0) {
-    if (!soundEnabled) return;
+  function tone(freq, dur, type = 'sine', vol = 0.1, delay = 0) {
+    if (!soundOn) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + delay);
-      osc.stop(audioCtx.currentTime + delay + dur);
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + delay);
+      o.stop(audioCtx.currentTime + delay + dur);
     } catch (e) {}
   }
 
   const SFX = {
-    pull: () => { playTone(480, 0.06, 'sine', 0.11, 0); playTone(720, 0.08, 'sine', 0.09, 0.04); },
-    blocked: () => playTone(170, 0.08, 'triangle', 0.08),
-    match: () => {
-      playTone(523.25, 0.11, 'sine', 0.12, 0);
-      playTone(659.25, 0.11, 'sine', 0.12, 0.06);
-      playTone(783.99, 0.18, 'sine', 0.14, 0.12);
-    },
-    prop: () => { playTone(440, 0.08, 'triangle', 0.1, 0); playTone(880, 0.14, 'sine', 0.11, 0.06); },
-    win: () => {
-      [[659,0],[659,0.13],[659,0.26],[659,0.48],[659,0.61],[659,0.74],[659,0.96],[784,1.1],[523,1.24],[587,1.38],[659,1.52]]
-        .forEach(([f, d]) => playTone(f, 0.15, 'triangle', 0.13, d));
-    },
-    lose: () => { playTone(320, 0.18, 'sawtooth', 0.06, 0); playTone(240, 0.25, 'sawtooth', 0.06, 0.18); }
+    lane: () => tone(340, 0.06, 'sine', 0.08),
+    jump: () => { tone(330, 0.08, 'sine', 0.1, 0); tone(560, 0.12, 'sine', 0.1, 0.05); },
+    slide: () => { tone(420, 0.07, 'triangle', 0.09, 0); tone(230, 0.1, 'triangle', 0.08, 0.04); },
+    coin: () => { tone(880, 0.06, 'sine', 0.09, 0); tone(1318, 0.11, 'sine', 0.09, 0.05); },
+    shield: () => { tone(523, 0.09, 'sine', 0.12, 0); tone(784, 0.14, 'sine', 0.12, 0.07); tone(1046, 0.18, 'sine', 0.12, 0.14); },
+    shieldBreak: () => { tone(640, 0.08, 'triangle', 0.14, 0); tone(380, 0.18, 'sine', 0.12, 0.06); },
+    crash: () => { tone(160, 0.22, 'sawtooth', 0.11, 0); tone(95, 0.3, 'triangle', 0.13, 0.08); }
   };
 
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
-  }
+  document.getElementById('soundBtn').onclick = () => {
+    soundOn = !soundOn;
+    document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  };
 
   // =========================================================================
-  // 3. 圣诞树 + CHAOYAN IP 叠层关卡设计
+  // 3. 3D 场景与千户苗寨山谷建模
   // =========================================================================
-  const PIECE_W = 42;
-  const PIECE_H = 44;
+  function initGameEngine() {
+    const wrap = document.getElementById('gameWrap');
+    const loaderEl = document.getElementById('loader');
 
-  let currentLevel = 1;
-  let boardPieces = [];
-  let basketBalls = [];
-  let holdingBalls = [];
-  let undoStack = [];
-  let propsCount = { moveOut: 1, undo: 1, shuffle: 1 };
-  let reviveUsed = false;
-  let isAnimating = false;
-  let timerSeconds = 0;
-  let timerHandle = null;
-  let pieceIdSeed = 1;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    wrap.insertBefore(renderer.domElement, wrap.firstChild);
 
-  function createTreeLayout(level) {
-    const slots = [];
-    if (level === 1) {
-      // 第 1 关：24 块小毛线树（轻松热身）
-      const add = (y, xs, layer, zone = 'tree') => xs.forEach(x => slots.push({ x, y, layer, zone }));
-      add(48, [149], 0, 'gold');
-      add(94, [103, 149, 195], 0, 'tree');
-      add(140, [80, 126, 172, 218], 0, 'tree');
-      add(186, [57, 103, 149, 195, 241], 0, 'tree');
-      add(234, [126, 172], 0, 'gold');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x101c33);
+    // 较轻的山谷薄雾，让远方层叠万家灯火清晰透亮
+    scene.fog = new THREE.FogExp2(0x13223b, 0.0112);
 
-      add(72, [126, 172], 1, 'red');
-      add(116, [103, 149, 195], 1, 'ghost');
-      add(162, [80, 126, 172, 218], 1, 'ghost');
-      return slots; // 共 24 块
-    }
+    const camera = new THREE.PerspectiveCamera(58, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
 
-    // 第 2 关：96 块立体毛线圣诞树（中间嵌入 CHAOYAN 幽灵区 + 左右盲盒毛线堆）
-    const add = (y, xs, layer, zoneFn) => xs.forEach(x => {
-      const zone = typeof zoneFn === 'function' ? zoneFn(x, y) : zoneFn;
-      slots.push({ x, y, layer, zone });
-    });
-
-    // Layer 0 (28 块：树底与树干)
-    add(32, [126, 172], 0, 'tree');
-    add(72, [80, 126, 172, 218], 0, 'tree');
-    add(112, [57, 103, 149, 195, 241], 0, x => x === 149 ? 'ghost' : 'tree');
-    add(152, [34, 80, 126, 172, 218, 264], 0, x => (x >= 126 && x <= 172) ? 'ghost' : 'tree');
-    add(192, [11, 57, 103, 149, 195, 241, 287], 0, x => (x === 11 || x === 287) ? 'red' : 'tree');
-    add(234, [126, 172], 0, 'gold');
-    add(272, [126, 172], 0, 'gold');
-
-    // Layer 1 (24 块)
-    add(52, [103, 149, 195], 1, 'tree');
-    add(92, [80, 126, 172, 218], 1, x => (x >= 126 && x <= 172) ? 'ghost' : 'red');
-    add(132, [57, 103, 149, 195, 241], 1, x => (x >= 103 && x <= 195) ? 'ghost' : 'tree');
-    add(172, [34, 80, 126, 172, 218, 264], 1, x => (x >= 126 && x <= 172) ? 'ghost' : 'red');
-    add(212, [80, 126, 172, 218], 1, 'tree');
-    add(252, [126, 172], 1, 'gold');
-
-    // Layer 2 (16 块)
-    add(70, [126, 172], 2, 'red');
-    add(110, [80, 126, 172, 218], 2, x => (x >= 126 && x <= 172) ? 'ghost' : 'gold');
-    add(150, [57, 103, 149, 195, 241], 2, x => (x >= 103 && x <= 195) ? 'ghost' : 'red');
-    add(190, [103, 149, 195], 2, 'tree');
-    add(230, [126, 172], 2, 'gold');
-
-    // Layer 3 (10 块：树身装饰 + 幽灵轮廓)
-    add(88, [103, 149, 195], 3, x => x === 149 ? 'ghost' : 'red');
-    add(128, [80, 126, 172, 218], 3, x => (x >= 126 && x <= 172) ? 'ghost' : 'tree');
-    add(168, [103, 149, 195], 3, x => x === 149 ? 'ghost' : 'gold');
-
-    // Layer 4 (6 块：树顶星 + 最顶层幽灵)
-    add(10, [149], 4, 'gold');
-    add(106, [126, 172], 4, 'ghost');
-    add(146, [126, 172], 4, 'ghost');
-    add(186, [149], 4, 'red');
-
-    // 左右盲盒毛线堆 (各 6 块 = 12 块)
-    for (let i = 0; i < 6; i++) {
-      slots.push({ x: 16 + i * 7, y: 312, layer: 10 + i, zone: 'red' });
-      slots.push({ x: 282 - i * 7, y: 312, layer: 10 + i, zone: 'gold' });
-    }
-    return slots; // 总计 96 块
-  }
-
-  function isOverlapping(a, b) {
-    return b.layer > a.layer &&
-      Math.abs(a.x - b.x) < PIECE_W - 4 &&
-      Math.abs(a.y - b.y) < PIECE_H - 4;
-  }
-
-  // 区域偏向 + 100% 保证有解的发牌算法
-  function assignYarnColorsSolvably(slots) {
-    const totalTriplets = slots.length / 3;
-    const tripletsPerColor = totalTriplets / 4; // 4种颜色均分
-    const tripletOrder = [];
-    // 交错排列 4 种颜色：[金, 白, 绿, 红]
-    const cycle = [2, 3, 1, 0];
-    for (let i = 0; i < tripletsPerColor; i++) {
-      cycle.forEach(c => tripletOrder.push(c));
-    }
-
-    const zoneMap = { 0: 'red', 1: 'tree', 2: 'gold', 3: 'ghost' };
-    const remaining = slots.map((s, idx) => ({ ...s, _idx: idx }));
-    const assigned = new Array(slots.length);
-
-    for (let g = 0; g < tripletOrder.length; g++) {
-      const color = tripletOrder[g];
-      const targetZone = zoneMap[color];
-
-      for (let k = 0; k < 3; k++) {
-        const free = remaining.filter(a => !remaining.some(b => isOverlapping(a, b)));
-        // 计算加权随机，让圣诞树初始外观呈现出绿树/红金挂件/中间白幽灵，同时保有随机挑战性
-        const weights = free.map(s => (s.zone === targetZone ? 3.5 : 1));
-        const totalW = weights.reduce((acc, w) => acc + w, 0);
-        let r = Math.random() * totalW;
-        let pick = free[0];
-        for (let i = 0; i < free.length; i++) {
-          r -= weights[i];
-          if (r <= 0) { pick = free[i]; break; }
-        }
-        assigned[pick._idx] = color;
-        remaining.splice(remaining.indexOf(pick), 1);
-      }
-    }
-
-    return slots.map((s, i) => ({
-      id: pieceIdSeed++,
-      x: s.x,
-      y: s.y,
-      layer: s.layer,
-      color: assigned[i],
-      blocked: false
-    }));
-  }
-
-  function refreshBlocked() {
-    boardPieces.forEach(a => {
-      a.blocked = boardPieces.some(b => isOverlapping(a, b));
-    });
-  }
-
-  // =========================================================================
-  // 4. 拆毛线动画特效 + 画面渲染
-  // =========================================================================
-  function spawnPullThreadFX(fromEl, toSlotEl, colorId) {
-    try {
-      const shell = document.getElementById('gameShell').getBoundingClientRect();
-      const r1 = fromEl.getBoundingClientRect();
-      const r2 = toSlotEl.getBoundingClientRect();
-      const x1 = r1.left - shell.left + r1.width / 2;
-      const y1 = r1.top - shell.top + r1.height / 2;
-      const x2 = r2.left - shell.left + r2.width / 2;
-      const y2 = r2.top - shell.top + r2.height / 2;
-
-      const fx = document.getElementById('fxLayer');
-      const cx = (x1 + x2) / 2 + (Math.random() * 50 - 25);
-      const cy = (y1 + y2) / 2;
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
-      path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', YARN_COLORS[colorId].main);
-      path.setAttribute('stroke-width', '4');
-      path.setAttribute('stroke-linecap', 'round');
-      path.style.transition = 'opacity 0.22s ease';
-      fx.appendChild(path);
-
-      requestAnimationFrame(() => { path.style.opacity = '0'; });
-      setTimeout(() => path.remove(), 240);
-    } catch (e) {}
-  }
-
-  function renderAll() {
-    refreshBlocked();
-
-    const piecesLayer = document.getElementById('piecesLayer');
-    piecesLayer.innerHTML = '';
-    boardPieces.forEach(p => {
-      const el = document.createElement('div');
-      el.className = 'yarn-piece' + (p.blocked ? ' blocked' : '');
-      el.style.left = p.x + 'px';
-      el.style.top = p.y + 'px';
-      el.style.zIndex = 10 + p.layer;
-      el.innerHTML = getYarnPieceSVG(p.color);
-      el.onclick = () => onPieceClick(p, el);
-      piecesLayer.appendChild(el);
-    });
-
-    // 暂存区
-    const holdEl = document.getElementById('holdingArea');
-    holdEl.innerHTML = '';
-    holdingBalls.forEach(b => {
-      const el = document.createElement('div');
-      el.className = 'yarn-ball pop-in';
-      el.innerHTML = getYarnBallSVG(b.color);
-      el.onclick = () => onHoldingClick(b, el);
-      holdEl.appendChild(el);
-    });
-
-    // 6 格毛线筐
-    const slots = document.getElementById('basketContainer').children;
-    for (let i = 0; i < 6; i++) {
-      slots[i].innerHTML = '';
-      if (basketBalls[i]) {
-        const el = document.createElement('div');
-        el.className = 'yarn-ball' + (basketBalls[i]._justAdded ? ' pop-in' : '');
-        delete basketBalls[i]._justAdded;
-        el.innerHTML = getYarnBallSVG(basketBalls[i].color);
-        slots[i].appendChild(el);
-      }
-    }
-
-    // 状态数字 & 道具按钮
-    document.getElementById('remainCount').textContent = boardPieces.length + holdingBalls.length;
-    document.getElementById('cntMoveOut').textContent = propsCount.moveOut;
-    document.getElementById('cntUndo').textContent = propsCount.undo;
-    document.getElementById('cntShuffle').textContent = propsCount.shuffle;
-
-    document.getElementById('btnMoveOut').disabled = propsCount.moveOut <= 0 || basketBalls.length === 0;
-    document.getElementById('btnUndo').disabled = propsCount.undo <= 0 || undoStack.length === 0;
-    document.getElementById('btnShuffle').disabled = propsCount.shuffle <= 0 || boardPieces.length <= 1;
-
-    if (basketBalls.length >= 5) {
-      setSpeech("线筐快装满啦！快找同色毛线或用底部道具救命！");
-    }
-  }
-
-  function setSpeech(msg) {
-    document.getElementById('speechText').textContent = msg;
-  }
-
-  function insertIntoBasket(item, fromSource, sourceEl) {
-    undoStack.push({ item: { ...item }, from: fromSource });
-    item._justAdded = true;
-
-    let insertIdx = basketBalls.length;
-    for (let i = basketBalls.length - 1; i >= 0; i--) {
-      if (basketBalls[i].color === item.color) {
-        insertIdx = i + 1;
-        break;
-      }
-    }
-    basketBalls.splice(insertIdx, 0, item);
-    renderAll();
-
-    // 播放毛线飞入丝线动画
-    const slotEls = document.getElementById('basketContainer').children;
-    if (sourceEl && slotEls[insertIdx]) {
-      spawnPullThreadFX(sourceEl, slotEls[insertIdx], item.color);
-    }
-
-    // 检测 3 连消除
-    const counts = {};
-    basketBalls.forEach(b => counts[b.color] = (counts[b.color] || 0) + 1);
-    const matchColor = Object.keys(counts).find(k => counts[k] >= 3);
-
-    if (matchColor !== undefined) {
-      isAnimating = true;
-      const mColor = Number(matchColor);
-      let animLeft = 3;
-      basketBalls.forEach((b, idx) => {
-        if (b.color === mColor && animLeft > 0) {
-          slotEls[idx].firstChild?.classList.add('clearing');
-          animLeft--;
-        }
-      });
-      SFX.match();
-      setSpeech(`卷走 3 个${YARN_COLORS[mColor].name}毛线球！好丝滑~`);
-
-      setTimeout(() => {
-        let delLeft = 3;
-        basketBalls = basketBalls.filter(b => {
-          if (b.color === mColor && delLeft > 0) { delLeft--; return false; }
-          return true;
-        });
-        undoStack = [];
-        isAnimating = false;
-        renderAll();
-        checkWinOrLose();
-      }, 220);
-    } else {
-      checkWinOrLose();
-    }
-  }
-
-  function onPieceClick(piece, el) {
-    if (isAnimating) return;
-    if (piece.blocked) {
-      SFX.blocked();
-      setSpeech("这块毛线被压在下面啦，先拆上面的试试~");
-      return;
-    }
-    if (basketBalls.length >= 6) return;
-    SFX.pull();
-    boardPieces = boardPieces.filter(p => p.id !== piece.id);
-    insertIntoBasket(piece, 'board', el);
-  }
-
-  function onHoldingClick(ball, el) {
-    if (isAnimating || basketBalls.length >= 6) return;
-    SFX.pull();
-    holdingBalls = holdingBalls.filter(b => b.id !== ball.id);
-    insertIntoBasket(ball, 'holding', el);
-  }
-
-  function checkWinOrLose() {
-    if (boardPieces.length === 0 && holdingBalls.length === 0 && basketBalls.length === 0) {
-      clearInterval(timerHandle);
-      SFX.win();
-      if (currentLevel === 1) {
-        showModal(
-          "热身成功！🧶",
-          `仅用时 <b>${formatTime(timerSeconds)}</b> 拆完小毛线树！<br>接下来挑战 <b>96 团毛线</b> 的 CHAOYAN 终极圣诞树！`,
-          "挑战第 2 关 🎄",
-          () => initLevel(2),
-          { showRevive: false, showSecondary: false }
-        );
-      } else {
-        showModal(
-          "CHAOYAN 圣诞通关！🎉",
-          `太厉害了！你用时 <b>${formatTime(timerSeconds)}</b> 拆完整棵圣诞毛线树，成功解救 CHAOYAN 小幽灵！`,
-          "复制战绩发群里 📋",
-          () => copyResultShare(),
-          { showRevive: false, showSecondary: true, secondaryText: "再玩一局第 2 关", onSecondary: () => initLevel(2) }
-        );
-      }
-      return;
-    }
-
-    if (basketBalls.length >= 6) {
-      clearInterval(timerHandle);
-      SFX.lose();
-      showModal(
-        "毛线筐装满啦！😵",
-        reviveUsed ? "线筐装满 6 个毛线球啦，差一点点！再开一局一定能拆完~" : "线筐满啦！别慌，可以让 CHAOYAN 小幽灵施法帮你移出 3 个继续拆！",
-        "重新挑战本关 🔄",
-        () => initLevel(currentLevel),
-        { showRevive: !reviveUsed, showSecondary: currentLevel === 2, secondaryText: "回第 1 关", onSecondary: () => initLevel(1) }
-      );
-    }
-  }
-
-  function copyResultShare() {
-    const text = `🎄我在《CHAOYAN》圣诞拆毛线通关啦！用时 ${formatTime(timerSeconds)} 拆完整棵圣诞树 🧶👻 快来试试看你能用多久！`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        document.getElementById('modalPrimaryBtn').textContent = "已复制！快去微信粘贴吧 ✅";
-      }).catch(() => alert(text));
-    } else {
-      alert("请长按复制战绩：\n" + text);
-    }
-  }
-
-  // =========================================================================
-  // 5. 道具与复活
-  // =========================================================================
-  function useMoveOut() {
-    if (isAnimating || propsCount.moveOut <= 0 || basketBalls.length === 0) return;
-    SFX.prop();
-    propsCount.moveOut--;
-    const count = Math.min(3, basketBalls.length);
-    holdingBalls.push(...basketBalls.splice(0, count));
-    undoStack = [];
-    setSpeech("咻~ 前几个毛线球先放到上面暂存啦！");
-    renderAll();
-  }
-
-  function useUndo() {
-    if (isAnimating || propsCount.undo <= 0 || undoStack.length === 0) return;
-    SFX.prop();
-    propsCount.undo--;
-    const last = undoStack.pop();
-    basketBalls = basketBalls.filter(b => b.id !== last.item.id);
-    if (last.from === 'board') boardPieces.push(last.item);
-    else holdingBalls.push(last.item);
-    setSpeech("毛线倒卷回去啦，重新选一个颜色吧！");
-    renderAll();
-  }
-
-  function useShuffle() {
-    if (isAnimating || propsCount.shuffle <= 0 || boardPieces.length <= 1) return;
-    SFX.prop();
-    propsCount.shuffle--;
-    const colors = boardPieces.map(p => p.color);
-    for (let i = colors.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [colors[i], colors[j]] = [colors[j], colors[i]];
-    }
-    boardPieces.forEach((p, i) => p.color = colors[i]);
-    setSpeech("小幽灵魔法洗牌！毛线颜色已重新打乱~");
-    renderAll();
-  }
-
-  function reviveGame() {
-    if (reviveUsed) return;
-    reviveUsed = true;
-    SFX.prop();
-    document.getElementById('modalOverlay').classList.add('hidden');
-    const count = Math.min(3, basketBalls.length);
-    holdingBalls.push(...basketBalls.splice(0, count));
-    undoStack = [];
-    setSpeech("小幽灵帮你腾出 3 个空位啦，这次稳住！");
-    startTimer();
-    renderAll();
-  }
-
-  // =========================================================================
-  // 6. 关卡流程、自适应、雪花
-  // =========================================================================
-  function startTimer() {
-    clearInterval(timerHandle);
-    timerHandle = setInterval(() => {
-      timerSeconds++;
-      document.getElementById('timerText').textContent = formatTime(timerSeconds);
-    }, 1000);
-  }
-
-  function formatTime(sec) {
-    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  }
-
-  function initLevel(level) {
-    document.getElementById('modalOverlay').classList.add('hidden');
-    currentLevel = level;
-    const slots = createTreeLayout(level);
-    boardPieces = assignYarnColorsSolvably(slots);
-    basketBalls = [];
-    holdingBalls = [];
-    undoStack = [];
-    propsCount = { moveOut: 1, undo: 1, shuffle: 1 };
-    reviveUsed = false;
-    isAnimating = false;
-    timerSeconds = 0;
-
-    document.getElementById('levelLabel').textContent =
-      level === 1 ? '第1关 · 小毛线树' : '第2关 · CHAOYAN 圣诞树';
-    document.getElementById('timerText').textContent = '00:00';
-    setSpeech(level === 1 ? "先来拆一棵 24 团的迷你毛线树热热身！" : "96 团圣诞毛线树上线！小幽灵就藏在树中间哦~");
-
-    startTimer();
-    renderAll();
-  }
-
-  function showModal(title, desc, primaryText, onPrimary, opts = {}) {
-    document.getElementById('modalTitle').textContent = title;
-    document.getElementById('modalDesc').innerHTML = desc;
-    document.getElementById('colorLegend').classList.add('hidden');
-
-    const pBtn = document.getElementById('modalPrimaryBtn');
-    pBtn.textContent = primaryText;
-    pBtn.onclick = onPrimary;
-
-    const rBtn = document.getElementById('modalReviveBtn');
-    rBtn.classList.toggle('hidden', !opts.showRevive);
-
-    const sBtn = document.getElementById('modalSecondaryBtn');
-    sBtn.classList.toggle('hidden', !opts.showSecondary);
-    if (opts.secondaryText) sBtn.textContent = opts.secondaryText;
-    if (opts.onSecondary) sBtn.onclick = opts.onSecondary;
-
-    document.getElementById('modalOverlay').classList.remove('hidden');
-  }
-
-  function startGame() { SFX.pull(); initLevel(1); }
-  function restartCurrentLevel() { SFX.pull(); initLevel(currentLevel); }
-  function restartFullGame() { SFX.pull(); initLevel(1); }
-
-  function fitBoardScale() {
-    const wrap = document.getElementById('boardWrap');
-    const board = document.getElementById('board');
-    if (!wrap || !board) return;
-    const scale = Math.min(1.06, (wrap.clientWidth - 12) / 340, (wrap.clientHeight - 6) / 364);
-    board.style.transform = `scale(${scale})`;
-  }
-  window.addEventListener('resize', fitBoardScale);
-
-  function initSnow() {
-    const canvas = document.getElementById('snowCanvas');
-    const ctx = canvas.getContext('2d');
-    const shell = document.getElementById('gameShell');
-    let w = canvas.width = shell.clientWidth;
-    let h = canvas.height = shell.clientHeight;
     window.addEventListener('resize', () => {
-      w = canvas.width = shell.clientWidth;
-      h = canvas.height = shell.clientHeight;
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
     });
 
-    const flakes = Array.from({ length: 38 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 2.2 + 0.9,
-      s: Math.random() * 0.7 + 0.35,
-      d: Math.random() * 0.5 - 0.25
-    }));
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.beginPath();
-      flakes.forEach(f => {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.s;
-        f.x += f.d;
-        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w) f.x = 0;
-        if (f.x < 0) f.x = w;
+    // -------------------- 几何体合并工具（保证山体数百栋吊脚楼在手机端 60fps 运行） --------------------
+    function mergeGeos(geos) {
+      const nonIdx = geos.map(g => (g.index ? g.toNonIndexed() : g));
+      let totalVerts = 0;
+      nonIdx.forEach(g => { totalVerts += g.attributes.position.count; });
+      const pos = new Float32Array(totalVerts * 3);
+      const norm = new Float32Array(totalVerts * 3);
+      const uv = new Float32Array(totalVerts * 2);
+      let vOff = 0;
+      nonIdx.forEach(g => {
+        pos.set(g.attributes.position.array, vOff * 3);
+        norm.set(g.attributes.normal.array, vOff * 3);
+        uv.set(g.attributes.uv.array, vOff * 2);
+        vOff += g.attributes.position.count;
+        g.dispose();
       });
-      ctx.fill();
-      requestAnimationFrame(draw);
+      const out = new THREE.BufferGeometry();
+      out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      out.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+      out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      return out;
     }
-    draw();
-  }
 
-  document.getElementById('mascotBox').innerHTML = getChaoyanGhostSVG(true);
-  document.getElementById('modalGhost').innerHTML = getChaoyanGhostSVG(true);
-  fitBoardScale();
-  initSnow();
+    // -------------------- 程序化质感贴图 --------------------
+    function makeStoneTextures() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#252f3d'; ctx.fillRect(0, 0, 512, 512);
+      const b = document.createElement('canvas'); b.width = 512; b.height = 512;
+      const bctx = b.getContext('2d');
+      bctx.fillStyle = '#222'; bctx.fillRect(0, 0, 512, 512);
+
+      const rows = 8, cols = 4, rh = 512 / rows, cw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let col = -1; col <= cols; col++) {
+          const x = col * cw + off + 4, y = r * rh + 4, w = cw - 8, h = rh - 8;
+          const s = 52 + Math.floor(Math.random() * 26);
+          ctx.fillStyle = `rgb(${s},${s + 7},${s + 16})`;
+          ctx.fillRect(x, y, w, h);
+          bctx.fillStyle = `rgb(${160 + Math.random() * 60},${160 + Math.random() * 60},${160 + Math.random() * 60})`;
+          bctx.fillRect(x, y, w, h);
+        }
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(1, 2.4); map.encoding = THREE.sRGBEncoding;
+      const bumpMap = new THREE.CanvasTexture(b);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.set(1, 2.4);
+      return { map, bumpMap };
+    }
+
+    function makeWoodTexture(hex) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hex; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 110; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,200,140,0.06)';
+        ctx.fillRect(0, Math.random() * 256, 256, 1 + Math.random() * 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeWindowTexture() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 72);
+      grad.addColorStop(0, '#fff7d6');
+      grad.addColorStop(0.6, '#ffaa33');
+      grad.addColorStop(1, '#b44809');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#2d160a'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 120, 120);
+      ctx.lineWidth = 4;
+      for (let i = 32; i < 128; i += 32) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeGlowTex(rgba) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, rgba);
+      g.addColorStop(0.45, rgba.replace('1)', '0.4)'));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const stoneTex = makeStoneTextures();
+    const roadMat = new THREE.MeshStandardMaterial({
+      map: stoneTex.map, bumpMap: stoneTex.bumpMap, bumpScale: 0.08, roughness: 0.36, metalness: 0.08
+    });
+    const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#4c2d19'), roughness: 0.8 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#2b190f'), roughness: 0.85 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e2633, roughness: 0.68, metalness: 0.14 });
+    const mountainMat = new THREE.MeshStandardMaterial({ color: 0x132420, roughness: 0.95 });
+    const winTex = makeWindowTexture();
+    const winMat = new THREE.MeshStandardMaterial({
+      map: winTex, emissive: 0xff9d2e, emissiveMap: winTex, emissiveIntensity: 1.45, roughness: 0.35
+    });
+    const lanternMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626, emissive: 0xff4518, emissiveIntensity: 1.4, roughness: 0.35
+    });
+    const coinMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a, emissive: 0xb45309, emissiveIntensity: 0.45, metalness: 0.92, roughness: 0.18
+    });
+    const shieldMat = new THREE.MeshPhysicalMaterial({
+      color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 0.85, roughness: 0.15, clearcoat: 1.0, transparent: true, opacity: 0.88
+    });
+    const lanternGlowTex = makeGlowTex('rgba(255, 160, 60, 1)');
+
+    // -------------------- 灯光与远方千户苗寨大山全景 --------------------
+    scene.add(new THREE.HemisphereLight(0x5b7db5, 0x3b2618, 0.95));
+
+    const dirLight = new THREE.DirectionalLight(0xffd29d, 1.35);
+    dirLight.position.set(12, 24, 12);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 65;
+    dirLight.shadow.camera.left = -12; dirLight.shadow.camera.right = 12;
+    dirLight.shadow.camera.top = 16; dirLight.shadow.camera.bottom = -30;
+    scene.add(dirLight);
+
+    // 远方环抱山谷的墨黛大山 + 密布“万家灯火”点阵（真正千户苗寨的夜景远景！）
+    const bgGroup = new THREE.Group();
+    scene.add(bgGroup);
+
+    const moon = new THREE.Mesh(
+      new THREE.CircleGeometry(6.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffe8bd, fog: false })
+    );
+    moon.position.set(-20, 38, -155);
+    bgGroup.add(moon);
+
+    // 正前方远方环山屏障（形成被群山环抱的苗寨盆地）
+    const backRidgeMat = new THREE.MeshStandardMaterial({ color: 0x12202b, roughness: 0.96 });
+    const ridgeConfigs = [
+      { x: 0, y: 12, z: -135, r: 48, h: 48 },
+      { x: -34, y: 14, z: -125, r: 36, h: 52 },
+      { x: 34, y: 14, z: -125, r: 36, h: 52 },
+      { x: -58, y: 16, z: -105, r: 34, h: 56 },
+      { x: 58, y: 16, z: -105, r: 34, h: 56 }
+    ];
+    ridgeConfigs.forEach(rc => {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(rc.r, rc.h, 8), backRidgeMat);
+      m.position.set(rc.x, rc.y, rc.z);
+      bgGroup.add(m);
+    });
+
+    // 远山万家灯火（成百上千盏暖金/橘红灯点撒满远山山坡）
+    const villageLightCount = 420;
+    const vlGeo = new THREE.BufferGeometry();
+    const vlPos = new Float32Array(villageLightCount * 3);
+    const vlCol = new Float32Array(villageLightCount * 3);
+    for (let i = 0; i < villageLightCount; i++) {
+      const x = (Math.random() - 0.5) * 90;
+      // 越往山体两侧地势越高，形成盆地灯海
+      const valleyCurve = Math.abs(x) * 0.42;
+      const y = -2 + valleyCurve + Math.random() * 18;
+      const z = -92 - Math.random() * 44;
+      vlPos[i * 3] = x;
+      vlPos[i * 3 + 1] = y;
+      vlPos[i * 3 + 2] = z;
+
+      const isWarmRed = Math.random() < 0.2;
+      vlCol[i * 3] = 1.0;
+      vlCol[i * 3 + 1] = isWarmRed ? 0.45 : 0.78;
+      vlCol[i * 3 + 2] = isWarmRed ? 0.15 : 0.32;
+    }
+    vlGeo.setAttribute('position', new THREE.BufferAttribute(vlPos, 3));
+    vlGeo.setAttribute('color', new THREE.BufferAttribute(vlCol, 3));
+    const villageLights = new THREE.Points(
+      vlGeo,
+      new THREE.PointsMaterial({ size: 0.72, vertexColors: true, transparent: true, opacity: 0.95, fog: false })
+    );
+    bgGroup.add(villageLights);
+
+    // 谷底白水河
+    const river = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 260),
+      new THREE.MeshStandardMaterial({ color: 0x091c2e, roughness: 0.12, metalness: 0.65 })
+    );
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(0, -6.8, -70);
+    scene.add(river);
+
+    // 谷中萤火虫
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(90 * 3);
+    for (let i = 0; i < 90; i++) {
+      ffPos[i * 3] = (Math.random() - 0.5) * 24;
+      ffPos[i * 3 + 1] = 0.5 + Math.random() * 12;
+      ffPos[i * 3 + 2] = -Math.random() * 90 + 10;
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const fireflies = new THREE.Points(
+      ffGeo,
+      new THREE.PointsMaterial({ color: 0xffe082, size: 0.2, transparent: true, opacity: 0.8 })
+    );
+    scene.add(fireflies);
+
+    // -------------------- 3D 手办级角色建模（完全保留并加入护盾光环） --------------------
+    function buildGhostCharacter() {
+      const root = new THREE.Group();
+      const bodyGroup = new THREE.Group();
+      root.add(bodyGroup);
+
+      const radSeg = 48, hSeg = 32;
+      const positions = [], indices = [], height = 1.62;
+      for (let iy = 0; iy <= hSeg; iy++) {
+        const t = iy / hSeg;
+        let baseR, baseY;
+        if (t <= 0.58) {
+          const k = t / 0.58;
+          baseR = 0.72 - 0.27 * Math.pow(k, 0.78);
+          baseY = t * height;
+        } else {
+          const k = (t - 0.58) / 0.42;
+          const a = k * (Math.PI / 2);
+          baseR = 0.45 * Math.cos(a);
+          baseY = 0.58 * height + 0.48 * Math.sin(a);
+        }
+        for (let ix = 0; ix <= radSeg; ix++) {
+          const theta = (ix / radSeg) * Math.PI * 2;
+          const skirtBlend = t < 0.45 ? Math.pow(1 - t / 0.45, 1.9) : 0;
+          const wave = Math.sin(theta * 6);
+          const r = baseR + wave * 0.085 * skirtBlend;
+          const y = baseY + wave * 0.075 * skirtBlend + 0.08;
+          positions.push(Math.cos(theta) * r, y, Math.sin(theta) * r);
+        }
+      }
+      for (let iy = 0; iy < hSeg; iy++) {
+        for (let ix = 0; ix < radSeg; ix++) {
+          const a = iy * (radSeg + 1) + ix, b = a + 1, c = a + (radSeg + 1), d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+      const bodyGeo = new THREE.BufferGeometry();
+      bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      bodyGeo.setIndex(indices);
+      bodyGeo.computeVertexNormals();
+
+      const pearlMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf4f1ea, roughness: 0.34, metalness: 0.02,
+        clearcoat: 0.48, clearcoatRoughness: 0.28,
+        emissive: 0xffe2ad, emissiveIntensity: 0.08, side: THREE.DoubleSide
+      });
+
+      const bodyMesh = new THREE.Mesh(bodyGeo, pearlMat);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      bodyGroup.add(bodyMesh);
+
+      const underGlowCone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 0.75, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffd28e, transparent: true, opacity: 0.65 })
+      );
+      underGlowCone.position.set(0, 0.42, 0);
+      bodyGroup.add(underGlowCone);
+
+      const underLight = new THREE.PointLight(0xffcb80, 1.5, 5.5);
+      underLight.position.set(0, 0.25, 0);
+      bodyGroup.add(underLight);
+
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(0, 1.02, -0.32);
+      bodyGroup.add(eyeGroup);
+
+      const eyeball = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 28, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0xfdfdfd, roughness: 0.22, clearcoat: 0.6 })
+      );
+      eyeball.scale.set(0.95, 1.05, 0.85);
+      eyeGroup.add(eyeball);
+
+      const pupil = new THREE.Mesh(
+        new THREE.SphereGeometry(0.115, 20, 18),
+        new THREE.MeshPhysicalMaterial({ color: 0x070709, roughness: 0.06, clearcoat: 1.0 })
+      );
+      pupil.position.set(-0.015, -0.02, -0.155);
+      pupil.scale.set(0.86, 1.15, 0.55);
+      eyeGroup.add(pupil);
+
+      const glint = new THREE.Mesh(
+        new THREE.SphereGeometry(0.024, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      glint.position.set(-0.045, 0.035, -0.218);
+      eyeGroup.add(glint);
+
+      const lidMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.258, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.43),
+        pearlMat
+      );
+      lidMesh.scale.set(0.97, 1.05, 0.88);
+      lidMesh.rotation.x = -0.18;
+      eyeGroup.add(lidMesh);
+
+      // 玉灵护体半透明气泡护盾
+      const shieldAura = new THREE.Mesh(
+        new THREE.SphereGeometry(1.05, 24, 18),
+        new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.18, wireframe: false })
+      );
+      shieldAura.position.y = 0.85;
+      root.add(shieldAura);
+
+      return { root, bodyGroup, shieldAura };
+    }
+
+    const ghost = buildGhostCharacter();
+    scene.add(ghost.root);
+
+    // -------------------- 构建“依山层叠千户苗寨”单段山谷地形群组 --------------------
+    // 利用 mergeGeos 把每一侧陡坡上的 12 栋层叠吊脚楼合并成仅 4 个 DrawCall！
+    function createHillsideMiaoVillage(side) {
+      // side = -1 (左侧山坡), +1 (右侧山坡)
+      const g = new THREE.Group();
+      const woodList = [], darkList = [], roofList = [], winList = [], mtnList = [];
+
+      function pushBox(arr, w, h, d, x, y, z, rz = 0, ry = 0) {
+        const b = new THREE.BoxGeometry(w, h, d);
+        if (rz) b.rotateZ(rz);
+        if (ry) b.rotateY(ry);
+        b.translate(x, y, z);
+        arr.push(b);
+      }
+
+      // 1. 陡峭绿色山体阶梯坡面（从路边 x=±5 一直爬升到 x=±24, y=18）
+      for (let t = 0; t < 4; t++) {
+        const sx = side * (7.5 + t * 5.0);
+        const sy = -3.8 + t * 4.8;
+        pushBox(mtnList, 8.5, 9.5, 16.4, sx, sy, 0, side * 0.42);
+      }
+
+      // 2. 在 4 层山坡高度上密密麻麻依山叠建苗族吊脚楼！
+      // 每层 3 栋不同进深和高度的吊脚楼，共 12 栋/侧/段（两面山坡共24栋/段）
+      const tiers = [
+        { baseX: 7.4,  baseY: -0.2, count: 3, scale: 1.0 },  // 第1层：近景临街悬空吊脚楼
+        { baseX: 11.8, baseY: 4.3,  count: 3, scale: 0.96 }, // 第2层：半山腰中层
+        { baseX: 16.5, baseY: 9.2,  count: 3, scale: 0.92 }, // 第3层：半山腰高层
+        { baseX: 21.4, baseY: 14.5, count: 3, scale: 0.88 }  // 第4层：山顶天际线层
+      ];
+
+      tiers.forEach((tier, ti) => {
+        for (let k = 0; k < tier.count; k++) {
+          const z = -5.2 + k * 5.2 + (Math.random() - 0.5) * 0.9;
+          const x = side * (tier.baseX + (Math.random() - 0.5) * 1.1);
+          const y = tier.baseY + (Math.random() - 0.5) * 0.8;
+          const s = tier.scale;
+          const w = (3.8 + Math.random() * 0.8) * s;
+          const h = (2.9 + Math.random() * 1.4) * s;
+          const d = (4.2 + Math.random() * 0.7) * s;
+
+          // 吊脚木柱（支撑在斜坡上）
+          const stiltH = 4.5 * s;
+          pushBox(darkList, 0.22, stiltH, 0.22, x - side * w * 0.36, y - stiltH * 0.45, z - d * 0.34);
+          pushBox(darkList, 0.22, stiltH, 0.22, x - side * w * 0.36, y - stiltH * 0.45, z + d * 0.34);
+
+          // 木屋主体
+          pushBox(woodList, w, h, d, x, y + h / 2, z);
+
+          // 美人靠走廊栏杆
+          pushBox(darkList, 0.65 * s, 0.2 * s, d * 1.02, x - side * (w * 0.5 + 0.28 * s), y + 0.9 * s, z);
+
+          // 朝向山谷的发光木格花窗（1~2 扇）
+          const winX = x - side * (w * 0.5 + 0.05);
+          pushBox(winList, 0.08, 1.15 * s, 1.4 * s, winX, y + h * 0.62, z - d * 0.16);
+          if (Math.random() > 0.25) {
+            pushBox(winList, 0.08, 0.95 * s, 1.0 * s, winX, y + h * 0.58, z + d * 0.24);
+          }
+
+          // 正宗人字形双坡屋顶（小青瓦悬山顶 + 飞檐出挑）
+          const roofY = y + h + 0.55 * s;
+          const slopeW = w * 0.68;
+          pushBox(roofList, slopeW, 0.16 * s, d * 1.16, x - side * w * 0.25, roofY, z, side * 0.46);
+          pushBox(roofList, slopeW, 0.16 * s, d * 1.16, x + side * w * 0.25, roofY, z, -side * 0.46);
+          pushBox(roofList, 0.22 * s, 0.22 * s, d * 1.2, x, roofY + w * 0.14, z);
+        }
+      });
+
+      const mtnMesh = new THREE.Mesh(mergeGeos(mtnList), mountainMat);
+      const woodMesh = new THREE.Mesh(mergeGeos(woodList), woodMat);
+      woodMesh.castShadow = true; woodMesh.receiveShadow = true;
+      const darkMesh = new THREE.Mesh(mergeGeos(darkList), darkWoodMat);
+      const roofMesh = new THREE.Mesh(mergeGeos(roofList), roofMat);
+      const winMesh = new THREE.Mesh(mergeGeos(winList), winMat);
+
+      g.add(mtnMesh, woodMesh, darkMesh, roofMesh, winMesh);
+      return g;
+    }
+
+    // 横跨古道的风雨桥长廊亭门
+    function createWindRainBridgeArch() {
+      const g = new THREE.Group();
+      for (const sx of [-3.55, 3.55]) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 4.7, 10), darkWoodMat);
+        col.position.set(sx, 2.35, 0);
+        col.castShadow = true;
+        g.add(col);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 2.2), darkWoodMat);
+      beam.position.set(0, 4.5, 0);
+      g.add(beam);
+
+      // 重檐人字屋顶
+      const sL = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 3.4), roofMat);
+      sL.position.set(-2.2, 5.2, 0); sL.rotation.z = 0.28;
+      const sR = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 3.4), roofMat);
+      sR.position.set(2.2, 5.2, 0); sR.rotation.z = -0.28;
+      g.add(sL, sR);
+
+      for (const lx of [-3.05, 3.05]) {
+        const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), lanternMat);
+        lantern.scale.set(1, 1.25, 1);
+        lantern.position.set(lx, 3.7, 0.9);
+        g.add(lantern);
+
+        const glow = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: lanternGlowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.72 })
+        );
+        glow.scale.set(2.3, 2.3, 1);
+        glow.position.set(lx, 3.7, 0.95);
+        g.add(glow);
+      }
+      return g;
+    }
+
+    function createObstacleMesh(type) {
+      const g = new THREE.Group();
+      if (type === 'low') {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.48, 0.34), woodMat);
+        bar.position.y = 0.52; bar.castShadow = true; g.add(bar);
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(1.74, 0.14, 0.36),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+        );
+        stripe.position.y = 0.58; g.add(stripe);
+        for (const lx of [-0.65, 0.65]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.78, 8), darkWoodMat);
+          leg.position.set(lx, 0.39, 0); g.add(leg);
+        }
+      } else if (type === 'high') {
+        for (const lx of [-0.82, 0.82]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 2.8, 8), darkWoodMat);
+          post.position.set(lx, 1.4, 0); post.castShadow = true; g.add(post);
+        }
+        const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.05, 0.34), darkWoodMat);
+        plaque.position.y = 1.92; plaque.castShadow = true; g.add(plaque);
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(1.65, 0.75, 0.38),
+          new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x660a0a, roughness: 0.45 })
+        );
+        trim.position.y = 1.92; g.add(trim);
+      } else if (type === 'full') {
+        const drum = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.76, 0.82, 1.45, 16),
+          new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.45 })
+        );
+        drum.position.y = 0.82; drum.castShadow = true; g.add(drum);
+        const drumTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.77, 0.77, 0.12, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
+        );
+        drumTop.position.y = 1.56; g.add(drumTop);
+      }
+      return g;
+    }
+
+    // -------------------- 赛道 Chunk 对象池 --------------------
+    const CHUNK_LEN = 16;
+    const CHUNK_COUNT = 12;
+    const LANE_X = [-2.1, 0, 2.1];
+    const chunks = [];
+
+    for (let i = 0; i < CHUNK_COUNT; i++) {
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const fullRoad = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.6, CHUNK_LEN), roadMat);
+      fullRoad.position.y = -0.3; fullRoad.receiveShadow = true; group.add(fullRoad);
+
+      const splitFront = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.6, 6.4), roadMat);
+      splitFront.position.set(0, -0.3, -4.8); splitFront.receiveShadow = true; group.add(splitFront);
+
+      const splitBack = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.6, 6.4), roadMat);
+      splitBack.position.set(0, -0.3, 4.8); splitBack.receiveShadow = true; group.add(splitBack);
+
+      const railL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, CHUNK_LEN), darkWoodMat);
+      railL.position.set(-3.45, 0.34, 0); group.add(railL);
+      const railR = railL.clone(); railR.position.x = 3.45; group.add(railR);
+
+      // 两侧层叠吊脚楼山谷！
+      group.add(createHillsideMiaoVillage(-1));
+      group.add(createHillsideMiaoVillage(1));
+
+      const arch = createWindRainBridgeArch();
+      arch.position.set(0, 0, -3.5);
+      group.add(arch);
+
+      const dynamicItems = new THREE.Group();
+      group.add(dynamicItems);
+
+      chunks.push({
+        group, fullRoad, splitFront, splitBack, railL, railR, arch, dynamicItems,
+        z: 0, hasGap: false, obstacles: [], coins: [], shields: []
+      });
+    }
+
+    const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 16);
+    coinGeo.rotateX(Math.PI / 2);
+    const shieldGeo = new THREE.OctahedronGeometry(0.42, 0);
+
+    function spawnSingleCoin(chunk, lane, localZ, y) {
+      const mesh = new THREE.Mesh(coinGeo, coinMat);
+      mesh.position.set(LANE_X[lane], y, localZ);
+      chunk.dynamicItems.add(mesh);
+      chunk.coins.push({ lane, localZ, y, mesh, collected: false });
+    }
+
+    function spawnCoinLine(chunk, lane, startZ, count, y) {
+      for (let i = 0; i < count; i++) spawnSingleCoin(chunk, lane, startZ + i * 1.7, y);
+    }
+
+    function addObstacle(chunk, lane, localZ, type) {
+      const mesh = createObstacleMesh(type);
+      mesh.position.set(LANE_X[lane], 0, localZ);
+      chunk.dynamicItems.add(mesh);
+      chunk.obstacles.push({ lane, localZ, type, mesh, broken: false });
+    }
+
+    // 更友好、渐进、有节奏的关卡生成（不再密集折磨！）
+    function populateChunk(chunk, idx, safeStart = false) {
+      chunk.dynamicItems.clear();
+      chunk.obstacles = [];
+      chunk.coins = [];
+      chunk.shields = [];
+      chunk.hasGap = false;
+      chunk.arch.visible = (idx % 3 === 1);
+
+      if (safeStart) {
+        chunk.fullRoad.visible = true;
+        chunk.splitFront.visible = false;
+        chunk.splitBack.visible = false;
+        chunk.railL.visible = true;
+        chunk.railR.visible = true;
+        if (idx > 0) spawnCoinLine(chunk, 1, -3, 3, 0.65);
+        return;
+      }
+
+      const prevChunk = chunks[(chunks.indexOf(chunk) - 1 + CHUNK_COUNT) % CHUNK_COUNT];
+      // 降低断桥概率（12%），且起步前 8 段不出断桥
+      const canGap = !prevChunk.hasGap && idx > 8;
+      chunk.hasGap = canGap && Math.random() < 0.12;
+
+      chunk.fullRoad.visible = !chunk.hasGap;
+      chunk.splitFront.visible = chunk.hasGap;
+      chunk.splitBack.visible = chunk.hasGap;
+      chunk.railL.visible = !chunk.hasGap;
+      chunk.railR.visible = !chunk.hasGap;
+
+      if (chunk.hasGap) {
+        const warnGeo = new THREE.BoxGeometry(6.6, 0.14, 0.24);
+        const warnMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9 });
+        const w1 = new THREE.Mesh(warnGeo, warnMat); w1.position.set(0, 0.04, 1.65);
+        const w2 = w1.clone(); w2.position.z = -1.65;
+        chunk.dynamicItems.add(w1, w2);
+
+        const arcLane = Math.floor(Math.random() * 3);
+        for (let k = -2; k <= 2; k++) {
+          spawnSingleCoin(chunk, arcLane, k * 1.2, 0.75 + (1 - (k * k) / 5) * 1.4);
+        }
+        return;
+      }
+
+      // 前 25 段每段只放 1 排障碍，之后才偶尔出现 2 排
+      const twoRows = idx > 24 && Math.random() < 0.28;
+      const rowZs = twoRows ? [-4.4, 4.4] : [0];
+
+      rowZs.forEach((rz, rIdx) => {
+        const pattern = Math.random();
+        if (pattern < 0.48) {
+          // 1 道障碍 + 另 1 道金币（非常宽松好躲）
+          const lane = Math.floor(Math.random() * 3);
+          const type = Math.random() < 0.5 ? 'low' : (Math.random() < 0.6 ? 'high' : 'full');
+          addObstacle(chunk, lane, rz, type);
+          const cLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+          spawnCoinLine(chunk, cLane, rz - 2.0, 3, 0.65);
+        } else if (pattern < 0.80) {
+          // 2 道障碍 + 1 条畅通生路
+          const freeLane = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== freeLane) {
+              const t = Math.random() < 0.45 ? 'full' : (Math.random() < 0.5 ? 'low' : 'high');
+              addObstacle(chunk, l, rz, t);
+            }
+          }
+          spawnCoinLine(chunk, freeLane, rz - 1.8, 3, 0.65);
+        } else {
+          // 整排统一低栏或高梁（休闲跳/滑时刻）
+          const type = Math.random() < 0.5 ? 'low' : 'high';
+          for (let l = 0; l < 3; l++) addObstacle(chunk, l, rz, type);
+          spawnSingleCoin(chunk, Math.floor(Math.random() * 3), rz, type === 'low' ? 1.85 : 0.55);
+        }
+
+        // 每隔约 10 段路随机在安全道刷一个“玉灵护盾”补充！
+        if (rIdx === 0 && idx % 10 === 5) {
+          const sLane = Math.floor(Math.random() * 3);
+          const sm = new THREE.Mesh(shieldGeo, shieldMat);
+          sm.position.set(LANE_X[sLane], 0.9, rz + 4.8);
+          chunk.dynamicItems.add(sm);
+          chunk.shields.push({ lane: sLane, localZ: rz + 4.8, y: 0.9, mesh: sm, collected: false });
+        }
+      });
+    }
+
+    // -------------------- 物理与难度调优参数 --------------------
+    const STATE = { MENU: 0, INTRO: 1, PLAYING: 2, OVER: 3 };
+    let gameState = STATE.MENU;
+    let chunkIndexCounter = 0;
+
+    let currentLane = 1;
+    let targetX = 0;
+    let ghostX = 0;
+    let ghostY = 0;
+    let velY = 0;
+    let isJumping = false;
+    let slideTimer = 0;
+    let runSpeed = 12.0;
+    let distance = 0;
+    let coins = 0;
+    let hasShield = true;
+    let invincibleTimer = 0;
+    let introTimer = 0;
+    let bestDist = Number(localStorage.getItem('guizhou_run_best') || 0);
+
+    document.getElementById('bestStartText').textContent = `${bestDist} 米`;
+
+    function updateShieldUI() {
+      const el = document.getElementById('shieldBadge');
+      ghost.shieldAura.visible = hasShield;
+      if (hasShield) {
+        el.textContent = "🛡️ 玉灵护体";
+        el.classList.remove('off');
+      } else {
+        el.textContent = "🛡️ 护体已消耗";
+        el.classList.add('off');
+      }
+    }
+
+    function resetWorld() {
+      currentLane = 1; targetX = 0; ghostX = 0; ghostY = 0;
+      velY = 0; isJumping = false; slideTimer = 0;
+      runSpeed = 12.0; distance = 0; coins = 0;
+      hasShield = true; invincibleTimer = 0; chunkIndexCounter = 0;
+
+      ghost.root.position.set(0, 0, 0);
+      ghost.root.visible = true;
+      ghost.bodyGroup.scale.set(1, 1, 1);
+      ghost.bodyGroup.rotation.set(0, 0, 0);
+
+      for (let i = 0; i < CHUNK_COUNT; i++) {
+        chunks[i].z = -i * CHUNK_LEN;
+        chunks[i].group.position.z = chunks[i].z;
+        populateChunk(chunks[i], chunkIndexCounter++, i < 3);
+      }
+      updateShieldUI();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const d = Math.floor(distance);
+      document.getElementById('distText').textContent = d;
+      document.getElementById('coinText').textContent = coins;
+      const zoneEl = document.getElementById('zoneText');
+      if (d < 250) zoneEl.textContent = "🏮 西江千户苗寨 · 山谷灯火";
+      else if (d < 600) zoneEl.textContent = "🏘️ 半山吊脚楼群 · 夜色";
+      else zoneEl.textContent = "🌉 苗岭风雨桥 · 万家灯海";
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    // -------------------- 控制 --------------------
+    function moveLane(dir) {
+      if (gameState !== STATE.PLAYING) return;
+      const next = Math.max(0, Math.min(2, currentLane + dir));
+      if (next !== currentLane) {
+        currentLane = next;
+        targetX = LANE_X[currentLane];
+        SFX.lane();
+      }
+    }
+
+    function doJump() {
+      if (gameState !== STATE.PLAYING) return;
+      if (!isJumping) {
+        isJumping = true;
+        velY = 12.2;
+        slideTimer = 0;
+        SFX.jump();
+      }
+    }
+
+    function doSlide() {
+      if (gameState !== STATE.PLAYING) return;
+      if (isJumping) velY = -17;
+      slideTimer = 0.65;
+      SFX.slide();
+    }
+
+    let touchStartX = 0, touchStartY = 0, touchHandled = false;
+    wrap.addEventListener('touchstart', e => {
+      if (gameState !== STATE.PLAYING) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchHandled = false;
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', e => {
+      if (gameState !== STATE.PLAYING || touchHandled) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+      touchHandled = true;
+      if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+      else if (dy < 0) doJump();
+      else doSlide();
+    }, { passive: true });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
+      else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') doJump();
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') doSlide();
+    });
+
+    document.getElementById('startBtn').onclick = () => {
+      SFX.jump();
+      document.getElementById('overlay').classList.add('hidden');
+      gameState = STATE.INTRO;
+      introTimer = 0;
+    };
+
+    document.getElementById('retryBtn').onclick = () => {
+      SFX.jump();
+      resetWorld();
+      document.getElementById('overlay').classList.add('hidden');
+      gameState = STATE.PLAYING;
+    };
+
+    document.getElementById('shareBtn').onclick = () => {
+      const d = Math.floor(distance);
+      const txt = `🏮我在贵州《西江千户苗寨》3D夜奔跑出了 ${d} 米，收集 ${coins} 枚苗银币！快来赏万家灯火吧~`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById('shareBtn').textContent = "已复制战绩！快去微信粘贴 ✅";
+        }).catch(() => alert(txt));
+      } else {
+        alert("请长按复制战绩：\n" + txt);
+      }
+    };
+
+    function handleHit(obsMesh = null, isGap = false) {
+      if (invincibleTimer > 0) return;
+      if (hasShield) {
+        hasShield = false;
+        invincibleTimer = 1.25;
+        updateShieldUI();
+        SFX.shieldBreak();
+        if (obsMesh) obsMesh.visible = false;
+        if (isGap) {
+          isJumping = true;
+          velY = 12.2;
+        }
+        showToast("🛡️ 玉灵护体触发！平安躲过一劫~");
+        return;
+      }
+      triggerGameOver(isGap);
+    }
+
+    function triggerGameOver(isGap = false) {
+      gameState = STATE.OVER;
+      if (isGap) ghost.root.position.y = -1.7;
+      SFX.crash();
+      const d = Math.floor(distance);
+      if (d > bestDist) {
+        bestDist = d;
+        localStorage.setItem('guizhou_run_best', bestDist);
+      }
+      document.getElementById('titleHeader').style.display = 'none';
+      document.getElementById('startPanel').style.display = 'none';
+      document.getElementById('gameOverPanel').style.display = 'block';
+      document.getElementById('finalDist').textContent = `${d} m`;
+      document.getElementById('finalCoins').textContent = coins;
+      document.getElementById('bestOverText').textContent = `${bestDist} m`;
+      document.getElementById('shareBtn').textContent = "复制战绩发朋友圈/群里 📋";
+      document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    // -------------------- 主渲染循环 --------------------
+    resetWorld();
+    loaderEl.style.display = 'none';
+
+    const clock = new THREE.Clock();
+    let lastMilestone = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      fireflies.position.y = Math.sin(t * 1.1) * 0.35;
+      if (hasShield) {
+        ghost.shieldAura.rotation.y += dt * 1.8;
+        ghost.shieldAura.scale.setScalar(1 + Math.sin(t * 4) * 0.04);
+      }
+
+      if (gameState === STATE.MENU) {
+        const angle = Math.sin(t * 0.6) * 0.95;
+        camera.position.set(Math.sin(angle) * 3.8, 1.65, -Math.cos(angle) * 3.8);
+        camera.lookAt(0, 1.0, 0);
+        ghost.bodyGroup.position.y = Math.sin(t * 2.5) * 0.06;
+        ghost.bodyGroup.rotation.y = Math.sin(t * 0.7) * 0.15;
+      } else if (gameState === STATE.INTRO) {
+        introTimer += dt / 0.85;
+        const p = Math.min(1, introTimer);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const theta = (1 - ease) * Math.PI;
+        const radius = 3.8 + ease * 1.9;
+        camera.position.set(Math.sin(theta) * radius, 1.6 + ease * 2.1, Math.cos(theta) * radius);
+        camera.lookAt(0, 1.2, -7 * ease);
+        if (p >= 1) gameState = STATE.PLAYING;
+      } else if (gameState === STATE.PLAYING) {
+        // 平缓舒适的提速曲线（12.0 -> 24.0）
+        runSpeed = Math.min(24.0, 12.0 + distance * 0.0055);
+        const dz = runSpeed * dt;
+        distance += dz;
+        updateHUD();
+
+        const milestone = Math.floor(distance / 400) * 400;
+        if (milestone > 0 && milestone > lastMilestone) {
+          lastMilestone = milestone;
+          showToast(`🎉 已夜奔 ${milestone} 米！漫山灯火真美~`);
+        }
+
+        if (invincibleTimer > 0) {
+          invincibleTimer -= dt;
+          ghost.root.visible = Math.floor(t * 16) % 2 === 0;
+          if (invincibleTimer <= 0) ghost.root.visible = true;
+        }
+
+        const dx = targetX - ghostX;
+        ghostX += dx * Math.min(1, dt * 15);
+        ghost.root.position.x = ghostX;
+
+        if (isJumping) {
+          ghostY += velY * dt;
+          velY -= 27.5 * dt;
+          if (ghostY <= 0) {
+            ghostY = 0; velY = 0; isJumping = false;
+          }
+        }
+        ghost.root.position.y = ghostY;
+
+        if (slideTimer > 0) {
+          slideTimer -= dt;
+          ghost.bodyGroup.scale.lerp(new THREE.Vector3(1.26, 0.48, 1.26), 0.35);
+          ghost.bodyGroup.position.y = 0;
+        } else {
+          const bob = isJumping ? 0 : Math.abs(Math.sin(t * 9.5)) * 0.08;
+          ghost.bodyGroup.position.y = bob;
+          const stretch = isJumping ? 1.11 : 1 + Math.sin(t * 9.5) * 0.04;
+          ghost.bodyGroup.scale.lerp(new THREE.Vector3(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)), 0.25);
+        }
+        ghost.bodyGroup.rotation.z = THREE.MathUtils.lerp(ghost.bodyGroup.rotation.z, -dx * 0.28, 0.25);
+        ghost.bodyGroup.rotation.y = THREE.MathUtils.lerp(ghost.bodyGroup.rotation.y, -dx * 0.16, 0.2);
+
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, ghostX * 0.65, 0.12);
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 3.7 + ghostY * 0.42, 0.12);
+        camera.position.z = 5.7;
+        camera.lookAt(ghostX * 0.42, 1.35 + ghostY * 0.3, -11);
+
+        let minZ = Infinity;
+        chunks.forEach(c => {
+          c.z += dz;
+          c.group.position.z = c.z;
+          if (c.z < minZ) minZ = c.z;
+
+          c.coins.forEach(coin => {
+            if (coin.collected) return;
+            coin.mesh.rotation.y += dt * 3.5;
+            const wz = c.z + coin.localZ;
+            if (Math.abs(wz) < 0.9 &&
+                Math.abs(ghostX - LANE_X[coin.lane]) < 1.05 &&
+                Math.abs((ghostY + 0.7) - coin.y) < 1.2) {
+              coin.collected = true;
+              coin.mesh.visible = false;
+              coins++;
+              SFX.coin();
+            }
+          });
+
+          c.shields.forEach(sh => {
+            if (sh.collected) return;
+            sh.mesh.rotation.y += dt * 2.5;
+            sh.mesh.position.y = sh.y + Math.sin(t * 4) * 0.12;
+            const wz = c.z + sh.localZ;
+            if (Math.abs(wz) < 0.95 && Math.abs(ghostX - LANE_X[sh.lane]) < 1.05 && ghostY < 1.8) {
+              sh.collected = true;
+              sh.mesh.visible = false;
+              hasShield = true;
+              updateShieldUI();
+              SFX.shield();
+              showToast("🛡️ 获得玉灵护体！");
+            }
+          });
+
+          if (c.hasGap && Math.abs(c.z) < 0.85 && ghostY < 0.12) {
+            handleHit(null, true);
+          }
+
+          c.obstacles.forEach(obs => {
+            if (obs.broken) return;
+            const wz = c.z + obs.localZ;
+            if (Math.abs(wz) < 0.50 && Math.abs(ghostX - LANE_X[obs.lane]) < 0.72) {
+              if (obs.type === 'low' && ghostY > 0.62) return;
+              if (obs.type === 'high' && slideTimer > 0) return;
+              obs.broken = true;
+              handleHit(obs.mesh, false);
+            }
+          });
+        });
+
+        chunks.forEach(c => {
+          if (c.z > CHUNK_LEN * 1.4) {
+            c.z = minZ - CHUNK_LEN;
+            minZ = c.z;
+            c.group.position.z = c.z;
+            populateChunk(c, chunkIndexCounter++, false);
+          }
+        });
+      } else if (gameState === STATE.OVER) {
+        camera.lookAt(ghostX * 0.45, 1.1, -4);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  }
 </script>
 </body>
 </html>
