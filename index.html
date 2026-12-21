@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHAOYAN · 堆一堆圣诞树</title>
+  <title>CHAOYAN扔雪球</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,7 +12,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     html, body {
@@ -20,7 +20,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #060b16;
+      background: #0b1325;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       color: #ffffff;
     }
@@ -30,11 +30,8 @@
       width: 100%;
       height: 100vh;
       height: 100dvh;
-      max-width: 460px;
-      margin: 0 auto;
       overflow: hidden;
-      background: #0b1428;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      background: #1e3a8a;
     }
 
     canvas {
@@ -63,289 +60,182 @@
       gap: 6px;
     }
 
-    .floor-pill {
-      background: rgba(15, 23, 42, 0.74);
+    .title-pill {
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(253, 230, 138, 0.45);
+      border: 1.5px solid rgba(253, 224, 71, 0.65);
       border-radius: 14px;
-      padding: 6px 12px;
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
+      padding: 5px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    .floor-num {
-      font-size: 22px;
-      font-weight: 900;
-      color: #fde047;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .floor-total {
-      font-size: 12px;
-      color: #cbd5e1;
-      font-weight: 700;
-    }
-
-    /* 实时晃动平衡仪 */
-    .tilt-box {
-      background: rgba(15, 23, 42, 0.76);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 12px;
-      padding: 5px 10px;
-      width: 146px;
-    }
-
-    .tilt-label {
-      display: flex;
-      justify-content: space-between;
+    .brand-badge {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 8px;
       font-size: 10.5px;
-      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .tilt-track {
-      height: 7px;
-      background: #1e293b;
-      border-radius: 4px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* 左右危险红区 */
-    .tilt-danger-l, .tilt-danger-r {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 18%;
-      background: rgba(239, 68, 68, 0.4);
-    }
-    .tilt-danger-l { left: 0; }
-    .tilt-danger-r { right: 0; }
-
-    .tilt-center {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: rgba(255, 255, 255, 0.4);
-      transform: translateX(-50%);
-    }
-
-    .tilt-dot {
-      position: absolute;
-      top: 0;
-      width: 12px;
-      height: 7px;
-      border-radius: 4px;
-      background: #4ade80;
-      left: calc(50% - 6px);
+      color: #f8fafc;
     }
 
     .hud-right {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
       gap: 6px;
       pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    .top-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .lives-pill {
-      background: rgba(15, 23, 42, 0.74);
+    .ctrl-btn {
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 16px;
-      padding: 5px 10px;
-      font-size: 13px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       color: #fff;
-      font-size: 15px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .score-pill {
-      background: rgba(15, 23, 42, 0.68);
-      border-radius: 12px;
-      padding: 3px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: #fde68a;
-    }
-
-    #warnBanner {
-      position: absolute;
-      top: 18%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(185, 28, 28, 0.92);
-      border: 1.5px solid #fde047;
-      color: #fff;
-      padding: 5px 14px;
+      padding: 6px 10px;
       border-radius: 16px;
-      font-size: 12.5px;
-      font-weight: 700;
-      z-index: 15;
-      pointer-events: none;
-      opacity: 0;
-      white-space: nowrap;
-      transition: opacity 0.22s ease;
+      cursor: pointer;
     }
 
-    /* ================= 开始界面（超大立体游戏主题名） ================= */
-    .start-overlay {
+    .ctrl-btn:active { transform: scale(0.95); }
+
+    /* 底部技能雪球专用提示栏 */
+    .bottom-dock {
       position: absolute;
-      inset: 0;
-      z-index: 35;
-      background: radial-gradient(circle at 50% 42%, rgba(22, 42, 80, 0.86) 0%, rgba(7, 11, 22, 0.94) 100%);
-      backdrop-filter: blur(5px);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .skill-dock-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(125, 211, 252, 0.55);
+      border-radius: 18px;
+      padding: 8px 12px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: calc(36px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));
-      transition: opacity 0.3s ease;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+      transition: border-color 0.25s, transform 0.2s;
     }
 
-    .start-overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
+    .skill-dock-card.active-skill {
+      border-color: #fde047;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.45);
+      animation: pulseDock 0.9s ease-in-out infinite;
     }
 
-    .hero-title-block {
-      text-align: center;
-      margin-top: 8px;
-      animation: floatTitle 3s ease-in-out infinite;
+    @keyframes pulseDock {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
     }
 
-    @keyframes floatTitle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    /* 立体 3D 主题文字 */
-    .title-3d-brand {
-      font-size: 40px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #fff7d6;
-      -webkit-text-stroke: 2px #7f1d1d;
-      text-shadow:
-        0 2px 0 #dc2626,
-        0 4px 0 #b91c1c,
-        0 6px 0 #991b1b,
-        0 8px 0 #7f1d1d,
-        0 14px 24px rgba(0, 0, 0, 0.75);
-      line-height: 1.05;
-      margin-bottom: 6px;
-    }
-
-    .title-3d-dot {
-      display: inline-block;
-      color: #fde047;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      background: linear-gradient(180deg, #b91c1c, #7f1d1d);
-      border: 2px solid #fde047;
-      padding: 2px 14px;
-      border-radius: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      margin-bottom: 8px;
-    }
-
-    .title-3d-main {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #ffffff;
-      -webkit-text-stroke: 2px #052e16;
-      text-shadow:
-        0 2px 0 #22c55e,
-        0 4px 0 #16a34a,
-        0 6px 0 #15803d,
-        0 8px 0 #14532d,
-        0 15px 28px rgba(0, 0, 0, 0.8);
-      line-height: 1.15;
-    }
-
-    .start-center-stage {
+    .skill-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    #skillIconCanvas {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .skill-texts {
+      min-width: 0;
+    }
+
+    .skill-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    #startGhostCanvas {
-      width: 170px;
-      height: 185px;
-      display: block;
-    }
-
-    .start-bottom-box {
-      width: 100%;
-      max-width: 330px;
-      text-align: center;
-    }
-
-    .start-hint {
-      font-size: 12.5px;
+    .skill-desc {
+      font-size: 11.5px;
       color: #cbd5e1;
-      line-height: 1.6;
-      margin-bottom: 14px;
-      background: rgba(15, 23, 42, 0.65);
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .btn-3d-start {
-      width: 100%;
-      padding: 15px;
-      border: 2px solid #fef08a;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #ef4444 0%, #dc2626 60%, #b91c1c 100%);
-      box-shadow: 0 6px 0 #7f1d1d, 0 14px 28px rgba(0, 0, 0, 0.55);
+    .skill-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .queue-badge {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .skip-btn {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border: none;
       color: #fff;
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 12px;
       cursor: pointer;
     }
 
-    .btn-3d-start:active {
-      transform: translateY(3px);
-      box-shadow: 0 3px 0 #7f1d1d, 0 6px 14px rgba(0, 0, 0, 0.55);
-    }
-
-    /* ================= 结算弹窗 ================= */
+    /* 弹窗 */
     .overlay {
       position: absolute;
       inset: 0;
       z-index: 30;
-      background: rgba(7, 11, 22, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(10, 18, 36, 0.78);
+      backdrop-filter: blur(7px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       transition: opacity 0.25s ease;
     }
 
@@ -354,72 +244,94 @@
       pointer-events: none;
     }
 
-    .modal-card {
+    .card {
       width: 100%;
-      max-width: 325px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      max-width: 350px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       color: #0f172a;
       border-radius: 24px;
-      padding: 22px 20px;
+      padding: 22px 18px;
       text-align: center;
-      border: 4px solid #fde047;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 4px solid #38bdf8;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
     }
 
-    #modalGhostCanvas {
-      width: 96px;
-      height: 106px;
-      margin: 0 auto 4px;
-      display: block;
+    .card.grand-win {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
     }
 
-    .modal-card h2 {
+    .sub-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 14px;
+      margin-bottom: 6px;
+    }
+
+    .title-3d {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0284c7;
+      text-shadow: 0 2px 0 #bae6fd, 0 4px 12px rgba(2, 132, 199, 0.25);
+      margin-bottom: 6px;
+    }
+
+    .win-blessing {
       font-size: 20px;
-      margin-bottom: 8px;
-      color: #0f172a;
+      font-weight: 900;
+      color: #b91c1c;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
     }
 
-    .modal-card p {
-      font-size: 13px;
+    .card p {
+      font-size: 12.8px;
       color: #475569;
       line-height: 1.6;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .stat-row {
+    .skill-legend {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 6px;
       margin-bottom: 14px;
+      font-size: 11.5px;
+      text-align: left;
     }
 
-    .stat-box {
-      background: #f1f5f9;
-      border-radius: 12px;
-      padding: 10px;
+    .leg-item {
+      background: #e2e8f0;
+      padding: 6px 8px;
+      border-radius: 10px;
+      color: #1e293b;
+      font-weight: 700;
     }
 
-    .stat-box span {
-      display: block;
-      font-size: 11px;
-      color: #64748b;
-    }
-
-    .stat-box strong {
-      font-size: 19px;
-      color: #b91c1c;
+    .stars-row {
+      font-size: 30px;
+      margin-bottom: 4px;
+      letter-spacing: 6px;
     }
 
     .btn-primary {
       width: 100%;
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      padding: 13px;
       border: none;
-      border-bottom: 4px solid #14532d;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border-bottom: 4px solid #0369a1;
       color: #fff;
       font-size: 16px;
       font-weight: 800;
-      padding: 13px;
-      border-radius: 14px;
       cursor: pointer;
       margin-bottom: 8px;
     }
@@ -428,15 +340,42 @@
 
     .btn-secondary {
       width: 100%;
-      background: #e2e8f0;
+      padding: 10px;
       border: none;
+      border-radius: 12px;
+      background: #e2e8f0;
       color: #334155;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 10px;
-      border-radius: 12px;
       cursor: pointer;
     }
+
+    .hidden { display: none !important; }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #bae6fd;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -444,1117 +383,1473 @@
 <div id="gameWrap">
   <canvas id="gameCanvas"></canvas>
 
+  <div id="loader">
+    <div class="spinner"></div>
+    <div>正在构建 CHAOYAN扔雪球 物理世界...</div>
+    <div id="loadErr" style="font-size:12px;color:#94a3b8;"></div>
+  </div>
+
   <div class="hud">
     <div class="hud-left">
-      <div class="floor-pill">
-        <span style="font-size:17px;">🎄</span>
-        <span class="floor-num" id="floorText">0</span>
-        <span class="floor-total">/ 100 层</span>
+      <div class="title-pill">
+        <span class="brand-badge">CHAOYAN扔雪球</span>
+        <span id="levelText">第 1 / 10 关</span>
       </div>
-      <div class="tilt-box">
-        <div class="tilt-label">
-          <span>⚖️ 树身晃动</span>
-          <span id="tiltStatus" style="color:#4ade80;">稳如泰山</span>
-        </div>
-        <div class="tilt-track">
-          <div class="tilt-danger-l"></div>
-          <div class="tilt-danger-r"></div>
-          <div class="tilt-center"></div>
-          <div class="tilt-dot" id="tiltDot"></div>
-        </div>
+      <div class="stats-row">
+        <div class="chip">👻 目标: <strong id="targetText" style="color:#fde047;">0</strong></div>
+        <div class="chip">⭐ 得分: <strong id="scoreText" style="color:#7dd3fc;">0</strong></div>
       </div>
     </div>
 
     <div class="hud-right">
-      <div class="top-row">
-        <div class="lives-pill" id="livesText">❤️❤️❤️</div>
-        <button class="icon-btn" id="soundBtn">🔊</button>
-        <button class="icon-btn" id="restartBtn">🔄</button>
-      </div>
-      <div class="score-pill">得分：<span id="scoreText">0</span> ｜ 最高：<span id="bestText">0</span>层</div>
+      <button class="ctrl-btn" id="camBtn">🔭 放大看</button>
+      <button class="ctrl-btn" id="soundBtn">🔊</button>
+      <button class="ctrl-btn" id="retryTopBtn">🔄</button>
     </div>
   </div>
 
-  <div id="warnBanner"></div>
-
-  <!-- ★ 立体大标题开始界面 -->
-  <div class="start-overlay" id="startOverlay">
-    <div class="hero-title-block">
-      <div class="title-3d-brand">CHAOYAN</div>
-      <div class="title-3d-dot">✦ 圣诞特别版 ✦</div>
-      <div class="title-3d-main">堆一堆圣诞树</div>
-    </div>
-
-    <div class="start-center-stage">
-      <canvas id="startGhostCanvas" width="340" height="370"></canvas>
-    </div>
-
-    <div class="start-bottom-box">
-      <div class="start-hint">
-        👆 <b>单指点击屏幕</b> 放下摇摆的圣诞树层，挑战堆满 <b>100层</b>！<br>
-        ⚠️ 下层堆得不稳会引发左右晃动，晃动幅度过大就会整棵塌掉哦~
+  <!-- 底部技能雪球提示卡片 -->
+  <div class="bottom-dock">
+    <div class="skill-dock-card" id="skillDock">
+      <div class="skill-left">
+        <canvas id="skillIconCanvas" width="80" height="80"></canvas>
+        <div class="skill-texts">
+          <div class="skill-name" id="skillName">❄️ 普通雪球</div>
+          <div class="skill-desc" id="skillDesc">按住弹弓往后拉瞄准，松手砸向木楼！</div>
+        </div>
       </div>
-      <button class="btn-3d-start" id="startBtn">开始堆圣诞树 🎄</button>
+      <div class="skill-right">
+        <div class="queue-badge" id="queueText">余 4 球</div>
+        <button class="skip-btn hidden" id="skipBtn">⏭️ 下一球</button>
+      </div>
     </div>
   </div>
 
-  <!-- 结算弹窗 -->
-  <div class="overlay hidden" id="endOverlay">
-    <div class="modal-card">
-      <canvas id="modalGhostCanvas" width="192" height="212"></canvas>
-      <h2 id="endTitle">哎呀，圣诞树晃倒啦！</h2>
-      <p id="endDesc"></p>
-      <div class="stat-row">
-        <div class="stat-box"><span>堆叠高度</span><strong id="endFloors">0 层</strong></div>
-        <div class="stat-box"><span>本局得分</span><strong id="endScore">0</strong></div>
+  <!-- 弹窗 -->
+  <div class="overlay" id="overlay">
+    <div class="card" id="modalCard">
+      <div class="sub-tag" id="modalTag">共 10 关递增挑战 · 手机触屏优化</div>
+      <div class="title-3d" id="modalTitle">CHAOYAN扔雪球</div>
+      <div class="stars-row hidden" id="starsRow">⭐⭐⭐</div>
+      <div class="win-blessing hidden" id="winBlessing">🎉 恭喜你，开启幸运的一年 🎉</div>
+      <p id="modalDesc">
+        拉开弹弓发射立体雪球，砸倒木板建筑里的 <b>多彩 CHAOYAN 小幽灵</b>！<br>
+        随机刷出的技能雪球，<b>起飞后点击屏幕</b>即可释放强力技能！
+      </p>
+      <div class="skill-legend" id="skillLegend">
+        <div class="leg-item">❄️ 经典雪球：稳重砸击</div>
+        <div class="leg-item">🔱 分裂雪球：一分为三</div>
+        <div class="leg-item">💣 爆裂雪球：强力爆炸</div>
+        <div class="leg-item">⚡ 冲刺雪球：高速穿墙</div>
+        <div class="leg-item">🪨 冰岩重锤：超重碾压</div>
+        <div class="leg-item">🌨️ 冰雹雪球：天降雪雨</div>
       </div>
-      <button class="btn-primary" id="endRetryBtn">再来一局 🎄</button>
-      <button class="btn-secondary" id="endShareBtn">复制战绩发群里 📋</button>
+      <button class="btn-primary" id="modalPrimaryBtn">开始第 1 关 ❄️</button>
+      <button class="btn-secondary hidden" id="modalSecondaryBtn">重玩本关</button>
     </div>
   </div>
 </div>
 
 <script>
-(() => {
-  const wrap = document.getElementById('gameWrap');
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
+  // =========================================================================
+  // 1. 加载 Matter.js 物理引擎
+  // =========================================================================
+  const MATTER_CDNS = [
+    "https://cdn.bootcdn.net/ajax/libs/matter-js/0.20.0/matter.min.js",
+    "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"
+  ];
 
-  const LW = 390;
-  let LH = 700;
-  let dpr = 1;
-  let viewScale = 1;
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = wrap.clientWidth;
-    const ch = wrap.clientHeight;
-    canvas.width = Math.floor(cw * dpr);
-    canvas.height = Math.floor(ch * dpr);
-    viewScale = cw / LW;
-    LH = ch / viewScale;
+  function loadMatter(idx = 0) {
+    if (idx >= MATTER_CDNS.length) {
+      document.getElementById('loadErr').textContent = "物理引擎加载失败，请检查网络后刷新。";
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = MATTER_CDNS[idx];
+    s.onload = () => (window.Matter ? initPhysicsGame() : loadMatter(idx + 1));
+    s.onerror = () => loadMatter(idx + 1);
+    document.head.appendChild(s);
   }
-  resize();
-  window.addEventListener('resize', resize);
+  loadMatter(0);
 
   // =========================================================================
-  // 1. 合成音效
+  // 2. 音效系统
   // =========================================================================
   let soundOn = true;
   let audioCtx = null;
 
-  function tone(freq, dur, type = 'sine', vol = 0.11, delay = 0) {
+  function playTone(freq, dur, type = 'sine', vol = 0.1, delay = 0, slideTo = null) {
     if (!soundOn) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime + delay;
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       o.type = type;
-      o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      o.frequency.setValueAtTime(freq, now);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(audioCtx.currentTime + delay);
-      o.stop(audioCtx.currentTime + delay + dur);
+      o.start(now); o.stop(now + dur);
     } catch (e) {}
   }
 
-  const PERFECT_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
   const SFX = {
-    drop: () => tone(360, 0.06, 'sine', 0.07),
-    land: () => tone(190, 0.08, 'triangle', 0.11),
-    perfect: (combo) => {
-      const f = PERFECT_SCALE[Math.min(combo - 1, PERFECT_SCALE.length - 1)];
-      tone(f, 0.14, 'sine', 0.12);
-      tone(f * 1.5, 0.12, 'triangle', 0.06, 0.04);
-    },
-    brand: () => {
-      tone(659, 0.08, 'sine', 0.1, 0);
-      tone(880, 0.1, 'sine', 0.1, 0.06);
-      tone(1046, 0.15, 'sine', 0.1, 0.12);
-    },
-    miss: () => { tone(260, 0.12, 'sawtooth', 0.07, 0); tone(160, 0.18, 'sawtooth', 0.07, 0.09); },
-    collapse: () => {
-      [220, 175, 140, 105, 80].forEach((f, i) => tone(f, 0.16, 'sawtooth', 0.09, i * 0.07));
-    },
-    win: () => {
-      [[659,0],[659,0.13],[659,0.26],[659,0.48],[659,0.61],[659,0.74],[659,0.96],[784,1.1],[523,1.24],[587,1.38],[659,1.52]]
-        .forEach(([f, d]) => tone(f, 0.16, 'triangle', 0.13, d));
-    }
+    launch: () => playTone(220, 0.16, 'triangle', 0.12, 0, 520),
+    wood: () => playTone(165, 0.08, 'square', 0.055, 0, 90),
+    ice: () => playTone(980, 0.11, 'sine', 0.08, 0, 1480),
+    split: () => { playTone(520, 0.09, 'sine', 0.1, 0, 880); playTone(680, 0.09, 'sine', 0.09, 0.05, 1080); },
+    dash: () => playTone(320, 0.2, 'sawtooth', 0.09, 0, 1180),
+    hail: () => [780, 880, 980, 1120].forEach((f, i) => playTone(f, 0.08, 'sine', 0.08, i * 0.045)),
+    boom: () => { playTone(145, 0.36, 'sawtooth', 0.18, 0, 40); playTone(95, 0.42, 'triangle', 0.18, 0.02, 32); },
+    pop: () => playTone(460, 0.13, 'sine', 0.12, 0, 920),
+    win: () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.12, i * 0.1)),
+    grandWin: () => [523, 659, 784, 1046, 880, 1046, 1318].forEach((f, i) => playTone(f, 0.2, 'triangle', 0.13, i * 0.11))
   };
 
-  document.getElementById('soundBtn').onclick = e => {
-    e.stopPropagation();
+  document.getElementById('soundBtn').onclick = () => {
     soundOn = !soundOn;
     document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
   };
 
   // =========================================================================
-  // 2. 100% 原图还原的 CHAOYAN 小幽灵精准矢量绘制（绝对不变形！）
+  // 3. 主物理引擎与精致画面系统
   // =========================================================================
-  function drawChaoyanGhost(c, cx, cy, scale = 1, opts = {}) {
-    c.save();
-    c.translate(cx, cy);
-    c.scale(scale, scale);
+  function initPhysicsGame() {
+    document.getElementById('loader').style.display = 'none';
+    const { Engine, World, Bodies, Body, Events, Composite } = Matter;
 
-    // 底部3D暖光投影
-    if (opts.shadow) {
-      const shGrad = c.createRadialGradient(2, 39, 3, 2, 39, 28);
-      shGrad.addColorStop(0, 'rgba(255, 210, 130, 0.55)');
-      shGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.35)');
-      shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      c.fillStyle = shGrad;
-      c.beginPath();
-      c.ellipse(2, 39, 28, 7.5, 0, 0, Math.PI * 2);
-      c.fill();
+    const wrap = document.getElementById('gameWrap');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let cssW = wrap.clientWidth, cssH = wrap.clientHeight, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cssW = wrap.clientWidth;
+      cssH = wrap.clientHeight;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
     }
+    resize();
+    window.addEventListener('resize', resize);
 
-    // 1. 纯净圆润的身体轮廓（上半部正圆拱顶 + 两侧微向外喇叭裙摆 + 3瓣圆润底边）
-    c.beginPath();
-    c.arc(0, -14, 21, Math.PI, 0, false); // (-21,-14) -> (0,-35) -> (+21,-14)
-    c.bezierCurveTo(22, 2, 25, 16, 26, 27);
-    // 圆润的三瓣波浪底边
-    c.bezierCurveTo(27, 36, 18, 37, 13, 31);
-    c.bezierCurveTo(9, 27, 6, 28, 4, 32);
-    c.bezierCurveTo(1, 36, -4, 36, -7, 31);
-    c.bezierCurveTo(-11, 27, -15, 29, -18, 34);
-    c.bezierCurveTo(-22, 37, -27, 35, -26, 27);
-    c.bezierCurveTo(-25, 16, -22, 2, -21, -14);
-    c.closePath();
+    // 更紧凑清晰的手机兼容世界布局
+    const WORLD_W = 1020;
+    const GROUND_Y = 520;
+    const SLING_X = 148;
+    const SLING_Y = 418;
+    const MAX_PULL = 86;
+    const LAUNCH_MULT = 0.255;
 
-    // 珍珠玉白立体渐变
-    const bodyGrad = c.createLinearGradient(-22, -30, 24, 34);
-    bodyGrad.addColorStop(0, '#ffffff');
-    bodyGrad.addColorStop(0.68, '#f8fafc');
-    bodyGrad.addColorStop(1, '#e2e8f0');
-    c.fillStyle = bodyGrad;
-    c.fill();
+    // 6种糖果色 CHAOYAN 小幽灵
+    const GHOST_COLORS = [
+      { name: '珍珠白', main: '#ffffff', mid: '#f1f5f9', shade: '#94a3b8' },
+      { name: '天空蓝', main: '#bae6fd', mid: '#7dd3fc', shade: '#0284c7' },
+      { name: '薄荷绿', main: '#a7f3d0', mid: '#6ee7b7', shade: '#059669' },
+      { name: '香芋紫', main: '#e9d5ff', mid: '#d8b4fe', shade: '#7e22ce' },
+      { name: '蜜桃粉', main: '#fecdd3', mid: '#fda4af', shade: '#e11d48' },
+      { name: '奶油黄', main: '#fef08a', mid: '#fde047', shade: '#ca8a04' }
+    ];
 
-    // 内部柔和阴影与顶部反光（匹配三视图材质）
-    c.save();
-    c.clip();
-    c.fillStyle = 'rgba(203, 213, 225, 0.45)';
-    c.beginPath();
-    c.ellipse(22, 8, 12, 36, 0.08, 0, Math.PI * 2);
-    c.fill();
+    // 6种立体技能雪球
+    const BALL_SKILLS = {
+      normal: {
+        label: '❄️ 经典雪球',
+        aimTip: '拖动弹弓发射，稳重击打薄弱木柱',
+        flyTip: '正在飞向目标建筑！',
+        hasActive: false, r: 19, density: 0.0046
+      },
+      split: {
+        label: '🔱 分裂雪球',
+        aimTip: '发射后半空点屏幕，一分为三横扫全场！',
+        flyTip: '👆 立即点击屏幕：雪球一分为三！',
+        hasActive: true, r: 19, density: 0.0044
+      },
+      bomb: {
+        label: '💣 爆裂雪球',
+        aimTip: '发射后半空点屏幕（或撞击后）强力爆破！',
+        flyTip: '👆 点击屏幕立即引爆雪爆冲击波！',
+        hasActive: true, r: 21, density: 0.0054
+      },
+      dash: {
+        label: '⚡ 极速冲刺雪球',
+        aimTip: '发射后半空点屏幕，极速直线撞穿木墙！',
+        flyTip: '👆 点击屏幕：瞬间极速冲刺撞穿！',
+        hasActive: true, r: 18, density: 0.0050
+      },
+      heavy: {
+        label: '🪨 冰岩重锤雪球',
+        aimTip: '超大超沉冰核雪球，直接碾碎石木顶梁！',
+        flyTip: '重型冰核雪球高速坠落冲击中！',
+        hasActive: false, r: 26, density: 0.0088
+      },
+      hail: {
+        label: '🌨️ 冰雹雪球',
+        aimTip: '飞到木屋上方点击屏幕，降下4颗冰雹雪弹！',
+        flyTip: '👆 飞到建筑上方点击：天降冰雹雨！',
+        hasActive: true, r: 20, density: 0.0045
+      }
+    };
 
-    // 底部微暖光透射
-    c.fillStyle = 'rgba(255, 218, 160, 0.35)';
-    c.fillRect(-28, 22, 56, 18);
+    // 高精度迭代防止高层堆叠抖动
+    let engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+    engine.gravity.y = 1.0;
 
-    // 顶部右侧柔和高光弧线
-    c.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-    c.lineWidth = 2.6;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.arc(0, -14, 17.5, -Math.PI * 0.38, -Math.PI * 0.08);
-    c.stroke();
-    c.restore();
+    let state = 'MENU'; // MENU | AIM | FLY | OVER | WIN
+    let currentLevel = 0;
+    let score = 0;
+    let spawnGrace = 0;
 
-    // 外轮廓描边（小尺寸时适当加粗防糊）
-    c.lineWidth = scale < 0.45 ? 3.4 : 2.5;
-    c.strokeStyle = '#18181b';
-    c.lineJoin = 'round';
-    c.stroke();
+    let bodiesMeta = new Map();
+    let snowQueue = [];
+    let currentBall = null;
+    let extraBalls = [];
+    let isDraggingSling = false;
+    let pullPos = { x: SLING_X, y: SLING_Y };
+    let skillTriggered = false;
+    let flightTimer = 0;
+    let settleTimer = 0;
+    let particles = [];
+    let trailSnow = [];
+    let shockwaves = [];
+    let popups = [];
 
-    // 2. 标志性大单眼（略偏左，额头留白充足）
-    const ex = -4.5, ey = -7, rx = 12, ry = 14;
-    c.save();
-    c.beginPath();
-    c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
-    c.fillStyle = '#ffffff';
-    c.fill();
-    c.clip();
+    let camX = 460;
+    let camY = 300;
+    let targetCamX = 460;
+    let shakePower = 0;
+    let zoomInspect = false;
+    let isPanningSky = false;
+    let panLastX = 0;
+    let globalTick = 0;
 
-    if (opts.shocked) {
-      // 倒塌时惊讶大瞳孔
-      c.fillStyle = '#09090b';
-      c.beginPath();
-      c.arc(ex - 1, ey + 1, 5.2, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.arc(ex - 2.8, ey - 1, 1.8, 0, Math.PI * 2);
-      c.fill();
-    } else {
-      // 贴靠左侧的标志性黑瞳孔 + 灵动高光点
-      c.fillStyle = '#09090b';
-      const px = ex - 9.5, py = ey - 4.2, pw = 9.5, ph = 16, pr = 4.6;
-      c.beginPath();
-      c.moveTo(px + pr, py);
-      c.lineTo(px + pw - pr, py);
-      c.quadraticCurveTo(px + pw, py, px + pw, py + pr);
-      c.lineTo(px + pw, py + ph - pr);
-      c.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
-      c.lineTo(px + pr, py + ph);
-      c.quadraticCurveTo(px, py + ph, px, py + ph - pr);
-      c.lineTo(px, py + pr);
-      c.quadraticCurveTo(px, py, px + pr, py);
-      c.closePath();
-      c.fill();
+    const bgSnow = Array.from({ length: 48 }, () => ({
+      x: Math.random() * WORLD_W,
+      y: Math.random() * 560,
+      r: 1.4 + Math.random() * 2.5,
+      vy: 18 + Math.random() * 24,
+      phase: Math.random() * 6
+    }));
 
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.arc(px + 3, py + 5.2, 1.7, 0, Math.PI * 2);
-      c.fill();
-
-      // 覆盖上方 ~40% 的半眯弧形眼皮
-      c.fillStyle = '#eceef2';
-      c.beginPath();
-      c.rect(ex - 14, ey - 16, 28, 13);
-      c.fill();
-      c.beginPath();
-      c.moveTo(ex - 14, ey - 3);
-      c.quadraticCurveTo(ex, ey - 5, ex + 14, ey - 3);
-      c.lineWidth = scale < 0.45 ? 3.0 : 2.1;
-      c.strokeStyle = '#18181b';
-      c.stroke();
-    }
-    c.restore();
-
-    // 眼球外边框
-    c.beginPath();
-    c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
-    c.lineWidth = scale < 0.45 ? 3.0 : 2.2;
-    c.strokeStyle = '#18181b';
-    c.stroke();
-
-    // 3. 可选圣诞帽（稳稳戴在头顶 y = -34 上方，绝不压到眼睛！）
-    if (opts.santa) {
+    // =========================================================================
+    // 4. 立体 3D 雪球绘制（全技能均有饱满3D球体感+雪粒高光）
+    // =========================================================================
+    function draw3DSnowball(c, x, y, r, skill, angle = 0) {
       c.save();
-      c.translate(0, -34);
+      c.translate(x, y);
+      c.rotate(angle);
+
+      // 1. 主体 3D 球面渐变（左上高光 -> 右下冷蓝暗部阴影）
+      const grad = c.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+      if (skill === 'bomb') {
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.55, '#475569');
+        grad.addColorStop(1, '#1e293b');
+      } else if (skill === 'dash') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.5, '#fef08a');
+        grad.addColorStop(1, '#ca8a04');
+      } else if (skill === 'split') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.55, '#bae6fd');
+        grad.addColorStop(1, '#0284c7');
+      } else if (skill === 'hail') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.55, '#c7d2fe');
+        grad.addColorStop(1, '#4f46e5');
+      } else if (skill === 'heavy') {
+        grad.addColorStop(0, '#f1f5f9');
+        grad.addColorStop(0.55, '#94a3b8');
+        grad.addColorStop(1, '#334155');
+      } else {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.62, '#e2e8f0');
+        grad.addColorStop(1, '#94a3b8');
+      }
+
       c.beginPath();
-      c.moveTo(-14, 1);
-      c.quadraticCurveTo(-2, -18, 18, -11);
-      c.quadraticCurveTo(10, -3, 13, 1);
-      c.closePath();
-      c.fillStyle = '#ef4444';
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.fillStyle = grad;
       c.fill();
-      c.lineWidth = scale < 0.45 ? 3.0 : 2.2;
-      c.strokeStyle = '#18181b';
+
+      // 2. 内部雪块质感与技能专属立体特征
+      c.save();
+      c.clip();
+
+      // 右下角环境反射光弧（让球体彻底立起来！）
+      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      c.lineWidth = r * 0.14;
+      c.beginPath();
+      c.arc(0, 0, r * 0.86, 0.25 * Math.PI, 0.65 * Math.PI);
       c.stroke();
 
-      // 帽顶白毛球
-      c.fillStyle = '#ffffff';
+      // 表面积雪凹凸纹斑块
+      c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      c.beginPath(); c.arc(-r * 0.25, -r * 0.35, r * 0.22, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(r * 0.22, -r * 0.15, r * 0.12, 0, Math.PI * 2); c.fill();
+
+      if (skill === 'split') {
+        // 透明雪球内部3颗立体小冰核
+        [[-r * 0.32, r * 0.22], [r * 0.32, r * 0.22], [0, -r * 0.22]].forEach(([ox, oy]) => {
+          c.fillStyle = '#0369a1';
+          c.beginPath(); c.arc(ox, oy, r * 0.2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#e0f2fe';
+          c.beginPath(); c.arc(ox - r * 0.06, oy - r * 0.06, r * 0.08, 0, Math.PI * 2); c.fill();
+        });
+      } else if (skill === 'bomb') {
+        // 雪壳裹着发光炽热裂纹
+        c.fillStyle = '#f8fafc';
+        c.beginPath(); c.arc(-r * 0.3, r * 0.25, r * 0.45, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#f97316';
+        c.lineWidth = Math.max(2, r * 0.12);
+        c.beginPath();
+        c.moveTo(-r * 0.2, -r * 0.2); c.lineTo(r * 0.15, 0); c.lineTo(r * 0.45, -r * 0.25);
+        c.moveTo(r * 0.15, 0); c.lineTo(r * 0.1, r * 0.55);
+        c.stroke();
+      } else if (skill === 'dash') {
+        // 金色流光冰纹
+        c.strokeStyle = '#eab308';
+        c.lineWidth = Math.max(2, r * 0.12);
+        c.beginPath();
+        c.moveTo(-r * 0.4, -r * 0.3); c.lineTo(r * 0.35, 0); c.lineTo(-r * 0.4, r * 0.3);
+        c.stroke();
+      } else if (skill === 'heavy') {
+        // 冰岩棱面阴影 + 顶部厚积雪
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(0, -r * 0.55, r * 0.85, r * 0.42, 0, 0, Math.PI * 2); c.fill();
+      } else if (skill === 'hail') {
+        // 冰晶雪花纹
+        c.strokeStyle = '#4338ca';
+        c.lineWidth = Math.max(1.5, r * 0.1);
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI) / 3;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * -r * 0.45, Math.sin(a) * -r * 0.45);
+          c.lineTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45);
+          c.stroke();
+        }
+      }
+      c.restore();
+
+      // 3. 外轮廓精描边 + 顶部亮晶晶高光点
       c.beginPath();
-      c.arc(19, -10, 4.4, 0, Math.PI * 2);
-      c.fill();
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.lineWidth = 2;
+      c.strokeStyle = skill === 'bomb' ? '#ea580c' : 'rgba(15, 23, 42, 0.35)';
       c.stroke();
 
-      // 白色毛绒帽檐
+      c.fillStyle = 'rgba(255, 255, 255, 0.9)';
       c.beginPath();
-      const bx = -16, by = -2, bw = 32, bh = 7, br = 3.5;
-      c.moveTo(bx + br, by);
-      c.lineTo(bx + bw - br, by);
-      c.quadraticCurveTo(bx + bw, by, bx + bw, by + br);
-      c.lineTo(bx + bw, by + bh - br);
-      c.quadraticCurveTo(bx + bw, by + bh, bx + bw - br, by + bh);
-      c.lineTo(bx + br, by + bh);
-      c.quadraticCurveTo(bx, by + bh, bx, by + bh - br);
-      c.lineTo(bx, by + br);
-      c.quadraticCurveTo(bx, by, bx + br, by);
-      c.closePath();
+      c.ellipse(-r * 0.38, -r * 0.38, r * 0.18, r * 0.1, -Math.PI / 4, 0, Math.PI * 2);
       c.fill();
-      c.stroke();
+
+      // 爆炸雪球外部引线火花
+      if (skill === 'bomb') {
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(r * 0.3, -r - 6, r * 0.45, -r - 4); c.stroke();
+        c.fillStyle = Math.floor(globalTick * 12) % 2 === 0 ? '#fde047' : '#ef4444';
+        c.beginPath(); c.arc(r * 0.45, -r - 4, 3.8, 0, Math.PI * 2); c.fill();
+      }
+
       c.restore();
     }
 
-    c.restore();
-  }
+    function updateSkillDockUI() {
+      const dock = document.getElementById('skillDock');
+      const iconC = document.getElementById('skillIconCanvas');
+      const ictx = iconC.getContext('2d');
+      ictx.clearRect(0, 0, 80, 80);
 
-  // 在开始页与结算页绘制高清小幽灵
-  function drawStageGhost(canvasId, shocked = false) {
-    const gc = document.getElementById(canvasId);
-    const gctx = gc.getContext('2d');
-    gctx.clearRect(0, 0, gc.width, gc.height);
-    const cx = gc.width / 2;
-    const cy = gc.height * 0.57;
-    const s = gc.width / 118;
-    drawChaoyanGhost(gctx, cx, cy, s, { santa: true, shadow: true, shocked });
-  }
-  drawStageGhost('startGhostCanvas', false);
+      const skipBtn = document.getElementById('skipBtn');
+      const qEl = document.getElementById('queueText');
 
-  // =========================================================================
-  // 3. 游戏核心数据结构与“下层不稳动态摇晃+倒塌”物理
-  // =========================================================================
-  const MAX_FLOORS = 100;
-  const LAYER_H = 26;
-  const ROPE_LEN = 165;
+      if (!currentBall) {
+        document.getElementById('skillName').textContent = '❄️ 等待结算...';
+        document.getElementById('skillDesc').textContent = '观察建筑倒塌状态';
+        dock.classList.remove('active-skill');
+        qEl.textContent = `余 0 球`;
+        skipBtn.classList.toggle('hidden', state !== 'FLY');
+        return;
+      }
 
-  const BRAND_TYPES = ['tag', 'banner', 'peek', 'plush', 'neon'];
-  const MILESTONES = {
-    10: "10层! CHAOYAN 陪你冲!",
-    25: "25层! CHAOYAN 圣诞快乐",
-    50: "半程50层! CHAOYAN 比心",
-    75: "75层! 冲向星星!",
-    99: "第99层! CHAOYAN 稳住!"
-  };
+      const sp = currentBall.spec;
+      draw3DSnowball(ictx, 40, 40, 26, currentBall.skill, 0);
+      document.getElementById('skillName').textContent = sp.label;
+      qEl.textContent = `余 ${snowQueue.length + (state === 'AIM' ? 1 : 0)} 球`;
 
-  let state = 'MENU'; // MENU | PLAYING | COLLAPSE | WIN | OVER
-  let stack = [];
-  let debris = [];
-  let particles = [];
-  let fireworks = [];
-  let popups = [];
-
-  let floorCount = 0;
-  let score = 0;
-  let combo = 0;
-  let lives = 3;
-  let bestFloors = Number(localStorage.getItem('chaoyan_tree100_best') || 0);
-
-  // 真实动态平衡与下层不稳晃动变量
-  let tiltLean = 0;       // 静态偏心倾斜 (-1 .. +1)
-  let swayAmp = 0;        // 下层不稳造成的动态晃动幅度 (0 .. 0.95)
-  let swayPhase = 0;      // 晃动相位
-  let currentSway = 0;    // 实时总倾斜量 = tiltLean + sin(swayPhase)*swayAmp
-
-  let camY = 0;
-  let targetCamY = 0;
-  let nextBrandFloor = 4;
-  let brandTypeIdx = 0;
-
-  let swingTime = 0;
-  let swingAngle = 0;
-  let activeBlock = null;
-  let fallingBlock = null;
-  let starLandingY = null;
-
-  document.getElementById('bestText').textContent = bestFloors;
-
-  function getLayerWidth(floorIdx) {
-    return Math.max(54, 196 - floorIdx * 1.42);
-  }
-
-  function decideBrandForFloor(floorNum) {
-    if (MILESTONES[floorNum]) {
-      nextBrandFloor = floorNum + 5 + Math.floor(Math.random() * 3);
-      return { type: 'plaque', text: MILESTONES[floorNum], isMilestone: true };
+      if (state === 'AIM') {
+        document.getElementById('skillDesc').textContent = sp.aimTip;
+        dock.classList.remove('active-skill');
+        skipBtn.classList.add('hidden');
+      } else if (state === 'FLY') {
+        if (sp.hasActive && !skillTriggered) {
+          document.getElementById('skillDesc').textContent = sp.flyTip;
+          dock.classList.add('active-skill');
+        } else {
+          document.getElementById('skillDesc').textContent = skillTriggered ? '技能已释放！等待倒塌结算~' : sp.flyTip;
+          dock.classList.remove('active-skill');
+        }
+        skipBtn.classList.toggle('hidden', flightTimer < 1.2);
+      }
     }
-    if (floorNum >= nextBrandFloor && floorNum < 98) {
-      nextBrandFloor = floorNum + 5 + Math.floor(Math.random() * 4);
-      const t = BRAND_TYPES[brandTypeIdx % BRAND_TYPES.length];
-      brandTypeIdx++;
+
+    // =========================================================================
+    // 5. 精致 3D 感 CHAOYAN 多彩小幽灵（纯净无圣诞元素）
+    // =========================================================================
+    function drawChaoyanGhost(c, cx, cy, scale = 1, colorObj = GHOST_COLORS[0], dizzy = false) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(scale, scale);
+
+      c.beginPath();
+      c.arc(0, -14, 21, Math.PI, 0, false);
+      c.bezierCurveTo(22, 2, 25, 16, 26, 27);
+      c.bezierCurveTo(27, 36, 18, 37, 13, 31);
+      c.bezierCurveTo(9, 27, 6, 28, 4, 32);
+      c.bezierCurveTo(1, 36, -4, 36, -7, 31);
+      c.bezierCurveTo(-11, 27, -15, 29, -18, 34);
+      c.bezierCurveTo(-22, 37, -27, 35, -26, 27);
+      c.bezierCurveTo(-25, 16, -22, 2, -21, -14);
+      c.closePath();
+
+      // 立体珍珠球面渐变
+      const gGrad = c.createRadialGradient(-8, -20, 4, 2, 2, 42);
+      gGrad.addColorStop(0, '#ffffff');
+      gGrad.addColorStop(0.35, colorObj.main);
+      gGrad.addColorStop(0.85, colorObj.mid);
+      gGrad.addColorStop(1, colorObj.shade);
+      c.fillStyle = gGrad;
+      c.fill();
+
+      c.lineWidth = 2.5;
+      c.strokeStyle = '#18181b';
+      c.lineJoin = 'round';
+      c.stroke();
+
+      // 大单眼
+      const ex = -4.5, ey = -7, rx = 12, ry = 14;
+      c.save();
+      c.beginPath();
+      c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
+      c.fillStyle = '#ffffff';
+      c.fill();
+      c.clip();
+
+      if (dizzy) {
+        c.strokeStyle = '#18181b';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(ex - 6, ey - 4); c.lineTo(ex + 4, ey + 6);
+        c.moveTo(ex + 4, ey - 4); c.lineTo(ex - 6, ey + 6);
+        c.stroke();
+      } else {
+        c.fillStyle = '#09090b';
+        const px = ex - 9.5, py = ey - 4.2, pw = 9.5, ph = 16, pr = 4.6;
+        c.beginPath();
+        c.moveTo(px + pr, py); c.lineTo(px + pw - pr, py);
+        c.quadraticCurveTo(px + pw, py, px + pw, py + pr);
+        c.lineTo(px + pw, py + ph - pr);
+        c.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
+        c.lineTo(px + pr, py + ph);
+        c.quadraticCurveTo(px, py + ph, px, py + ph - pr);
+        c.lineTo(px, py + pr);
+        c.quadraticCurveTo(px, py, px + pr, py);
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(px + 3, py + 5.2, 1.8, 0, Math.PI * 2); c.fill();
+
+        // 半眯上眼皮
+        c.fillStyle = colorObj.main === '#ffffff' ? '#eceef2' : colorObj.main;
+        c.fillRect(ex - 14, ey - 16, 28, 13);
+        c.beginPath();
+        c.moveTo(ex - 14, ey - 3);
+        c.quadraticCurveTo(ex, ey - 5, ex + 14, ey - 3);
+        c.lineWidth = 2.2;
+        c.strokeStyle = '#18181b';
+        c.stroke();
+      }
+      c.restore();
+
+      c.beginPath();
+      c.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
+      c.lineWidth = 2.2;
+      c.strokeStyle = '#18181b';
+      c.stroke();
+
+      c.restore();
+    }
+
+    // =========================================================================
+    // 6. 10 关递进式精细木板堡垒构建器（确保绝对平整无穿模）
+    // =========================================================================
+    function addBlock(x, bottomY, w, h, matType = 'wood', opts = {}) {
+      const props = {
+        wood:  { density: 0.0018, friction: 0.82, restitution: 0.06, hp: 16 },
+        ice:   { density: 0.0015, friction: 0.35, restitution: 0.08, hp: 8 },
+        stone: { density: 0.0044, friction: 0.88, restitution: 0.04, hp: 52 }
+      }[matType];
+
+      const cy = bottomY - h / 2;
+      const body = Bodies.rectangle(x, cy, w, h, {
+        density: props.density,
+        friction: props.friction,
+        frictionStatic: 0.92,
+        restitution: props.restitution
+      });
+      bodiesMeta.set(body.id, {
+        kind: 'block',
+        matType, w, h,
+        hp: props.hp, maxHp: props.hp,
+        brand: !!opts.brand,
+        flag: !!opts.flag,
+        snowTop: !!opts.snowTop
+      });
+      World.add(engine.world, body);
+      return bottomY - h; // 返回新顶面 Y 坐标！
+    }
+
+    function addGhostOn(x, surfaceY, colorIdx) {
+      const r = 19;
+      const body = Bodies.circle(x, surfaceY - r, r, {
+        density: 0.0016, friction: 0.65, restitution: 0.22
+      });
+      bodiesMeta.set(body.id, {
+        kind: 'ghost', r, colorIdx: colorIdx % GHOST_COLORS.length, hp: 8, dizzy: false
+      });
+      World.add(engine.world, body);
+    }
+
+    // 快捷搭建一个单开间木屋单元，返回屋顶顶面 Y
+    function buildBay(cx, baseY, span, pilH, pilMat, roofMat, ghostColor, opts = {}) {
+      const pilW = pilMat === 'stone' ? 22 : 18;
+      const roofH = 18;
+      addBlock(cx - span / 2, baseY, pilW, pilH, pilMat);
+      addBlock(cx + span / 2, baseY, pilW, pilH, pilMat);
+      if (ghostColor !== null) addGhostOn(cx, baseY, ghostColor);
+      return addBlock(cx, baseY - pilH, span + pilW + 18, roofH, roofMat, opts);
+    }
+
+    function rollRandomBalls(count, lvlIdx) {
+      const list = [];
+      const skillPool = ['split', 'bomb', 'dash', 'heavy', 'hail'];
+      for (let i = 0; i < count; i++) {
+        // 第1球必出技能球方便体验，后续随机刷技能球或经典雪球
+        if (i === 0 || Math.random() < (lvlIdx >= 4 ? 0.8 : 0.72)) {
+          list.push(skillPool[Math.floor(Math.random() * skillPool.length)]);
+        } else {
+          list.push('normal');
+        }
+      }
+      return list;
+    }
+
+    const LEVELS = [
+      {
+        name: "第 1 关 · 初试牛刀", balls: 4,
+        build: () => {
+          const top = buildBay(580, GROUND_Y, 86, 86, 'wood', 'wood', 1, { brand: true, snowTop: true, flag: true });
+          addGhostOn(580, top, 0);
+        }
+      },
+      {
+        name: "第 2 关 · 双层木亭", balls: 4,
+        build: () => {
+          const t1 = buildBay(590, GROUND_Y, 100, 82, 'wood', 'wood', 2, { brand: true });
+          const t2 = buildBay(590, t1, 72, 68, 'ice', 'wood', 4, { snowTop: true, flag: true });
+          addGhostOn(590, t2, 0);
+        }
+      },
+      {
+        name: "第 3 关 · 双塔连廊", balls: 4,
+        build: () => {
+          const tL = buildBay(510, GROUND_Y, 72, 82, 'wood', 'wood', 3, { snowTop: true });
+          const tR = buildBay(665, GROUND_Y, 72, 82, 'wood', 'wood', 5, { snowTop: true });
+          const bridgeTop = addBlock(587.5, Math.min(tL, tR), 145, 16, 'wood', { brand: true, flag: true });
+          addGhostOn(587.5, bridgeTop, 1);
+        }
+      },
+      {
+        name: "第 4 关 · 冰柱核心", balls: 4,
+        build: () => {
+          const t1 = buildBay(570, GROUND_Y, 110, 80, 'ice', 'stone', 0, { brand: true });
+          addGhostOn(540, t1, 2);
+          addGhostOn(600, t1, 4);
+          const t2 = buildBay(570, t1, 70, 64, 'wood', 'wood', null, { snowTop: true, flag: true });
+          addGhostOn(570, t2, 5);
+        }
+      },
+      {
+        name: "第 5 关 · 阶梯木寨", balls: 5,
+        build: () => {
+          // 宽底座 + 错层二楼
+          const bL = buildBay(510, GROUND_Y, 80, 76, 'wood', 'wood', 1);
+          const bR = buildBay(640, GROUND_Y, 80, 76, 'wood', 'wood', 3, { brand: true });
+          const midTop = addBlock(575, bL, 170, 18, 'wood', { snowTop: true });
+          addGhostOn(525, midTop, 2);
+          const top2 = buildBay(610, midTop, 68, 66, 'ice', 'wood', 4, { flag: true });
+          addGhostOn(610, top2, 0);
+        }
+      },
+      {
+        name: "第 6 关 · 前盾防线", balls: 5,
+        build: () => {
+          // 前排高大石木掩体挡住直线冲击
+          addBlock(465, GROUND_Y, 26, 115, 'stone', { snowTop: true });
+          const t1 = buildBay(575, GROUND_Y, 96, 84, 'wood', 'wood', 5, { brand: true });
+          const t2 = buildBay(575, t1, 68, 66, 'wood', 'wood', 2, { flag: true });
+          const tR = buildBay(705, GROUND_Y, 72, 84, 'ice', 'wood', 1, { snowTop: true });
+          addGhostOn(705, tR, 4);
+        }
+      },
+      {
+        name: "第 7 关 · 三层摩天塔", balls: 5,
+        build: () => {
+          const cx = 610;
+          const t1 = buildBay(cx, GROUND_Y, 108, 78, 'stone', 'wood', 0, { brand: true });
+          const t2 = buildBay(cx, t1, 86, 70, 'wood', 'wood', 3);
+          const t3 = buildBay(cx, t2, 62, 62, 'ice', 'wood', 1, { snowTop: true, flag: true });
+          addGhostOn(cx - 85, GROUND_Y, 4);
+          addGhostOn(cx + 85, GROUND_Y, 2);
+        }
+      },
+      {
+        name: "第 8 关 · 双城要塞", balls: 5,
+        build: () => {
+          const b1 = buildBay(500, GROUND_Y, 82, 82, 'stone', 'wood', 2, { brand: true });
+          buildBay(500, b1, 56, 60, 'ice', 'wood', 5, { snowTop: true });
+
+          const b2 = buildBay(685, GROUND_Y, 92, 82, 'wood', 'stone', 1, { brand: true });
+          const b2Top = buildBay(685, b2, 64, 62, 'wood', 'wood', 3, { flag: true });
+          addGhostOn(685, b2Top, 4);
+          addGhostOn(592, GROUND_Y, 0);
+        }
+      },
+      {
+        name: "第 9 关 · 冰雪长城", balls: 6,
+        build: () => {
+          // 前排双层冰石防墙 + 后排三开间重屋
+          addBlock(455, GROUND_Y, 26, 95, 'stone');
+          addBlock(455, GROUND_Y - 95, 22, 48, 'ice', { snowTop: true });
+
+          const tL = buildBay(550, GROUND_Y, 76, 80, 'stone', 'wood', 1);
+          const tM = buildBay(646, GROUND_Y, 76, 80, 'wood', 'wood', 4, { brand: true });
+          const tR = buildBay(742, GROUND_Y, 76, 80, 'stone', 'wood', 2);
+
+          const m2 = buildBay(598, tL, 74, 66, 'ice', 'wood', 5, { snowTop: true });
+          const r2 = buildBay(694, tR, 74, 66, 'wood', 'wood', 3, { flag: true });
+          addGhostOn(598, m2, 0);
+        }
+      },
+      {
+        name: "第 10 关 · 终极CHAOYAN堡垒", balls: 6,
+        build: () => {
+          // 前哨石盾 + 三联双层+顶层王座，7只不同颜色全明星小幽灵！
+          addBlock(440, GROUND_Y, 28, 110, 'stone', { snowTop: true });
+
+          const bL = buildBay(540, GROUND_Y, 80, 82, 'stone', 'wood', 1, { brand: true });
+          const bM = buildBay(640, GROUND_Y, 84, 82, 'wood', 'stone', 2);
+          const bR = buildBay(740, GROUND_Y, 80, 82, 'stone', 'wood', 3, { brand: true });
+
+          const mL = buildBay(585, bL, 74, 68, 'ice', 'wood', 4, { snowTop: true });
+          const mR = buildBay(695, bR, 74, 68, 'ice', 'wood', 5, { snowTop: true });
+
+          const topRoof = addBlock(640, Math.min(mL, mR), 150, 18, 'wood', { brand: true, snowTop: true });
+          const crown = buildBay(640, topRoof, 64, 58, 'wood', 'wood', 0, { flag: true, snowTop: true });
+          addGhostOn(640, crown, 4);
+        }
+      }
+    ];
+
+    function getCamZoom() {
+      // 竖屏下让宽约720世界单位完整展现，横屏下展现更宽
+      const zW = cssW / 730;
+      const zH = cssH / 610;
+      if (cssW > cssH) return Math.min(zH, Math.max(cssW / 960, 0.58));
+      return zoomInspect ? Math.min(zH * 0.9, 0.85) : Math.max(0.46, Math.min(zW, zH * 0.88));
+    }
+
+    function getDefaultCamX() {
+      const visW = cssW / getCamZoom();
+      if (visW >= 780) return 465;
+      return Math.max(visW * 0.5 - 35, 360);
+    }
+
+    function loadLevel(idx, keepScore = false) {
+      currentLevel = idx;
+      if (!keepScore) score = 0;
+
+      Composite.clear(engine.world, false);
+      bodiesMeta.clear();
+      particles = [];
+      trailSnow = [];
+      shockwaves = [];
+      popups = [];
+      extraBalls = [];
+      currentBall = null;
+      isDraggingSling = false;
+      zoomInspect = false;
+      document.getElementById('camBtn').textContent = '🔭 放大看';
+      spawnGrace = 0.6;
+
+      const ground = Bodies.rectangle(WORLD_W / 2, GROUND_Y + 80, WORLD_W * 2.5, 160, {
+        isStatic: true, friction: 0.92, restitution: 0.08
+      });
+      bodiesMeta.set(ground.id, { kind: 'ground' });
+      World.add(engine.world, ground);
+
+      LEVELS[idx].build();
+      snowQueue = rollRandomBalls(LEVELS[idx].balls, idx);
+      prepareNextSnowball();
+
+      document.getElementById('levelText').textContent = `第 ${idx + 1} / 10 关`;
+      updateHUD();
+
+      camX = 640;
+      targetCamX = getDefaultCamX();
+    }
+
+    function prepareNextSnowball() {
+      if (snowQueue.length === 0) {
+        currentBall = null;
+        updateSkillDockUI();
+        return;
+      }
+      const skill = snowQueue.shift();
+      currentBall = { skill, spec: BALL_SKILLS[skill], body: null, launched: false };
+      pullPos = { x: SLING_X, y: SLING_Y };
+      skillTriggered = false;
+      state = 'AIM';
+      if (!zoomInspect) targetCamX = getDefaultCamX();
+      updateSkillDockUI();
+    }
+
+    function getAliveGhostsCount() {
+      let n = 0;
+      bodiesMeta.forEach(m => { if (m.kind === 'ghost') n++; });
+      return n;
+    }
+
+    function updateHUD() {
+      document.getElementById('targetText').textContent = getAliveGhostsCount();
+      document.getElementById('scoreText').textContent = score;
+    }
+
+    // =========================================================================
+    // 7. 技能触发与物理碰撞伤害
+    // =========================================================================
+    function spawnParticles(x, y, col, count = 12, size = 5) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 2 + Math.random() * 6.5;
+        particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2,
+          size: size * (0.6 + Math.random() * 0.7), col, life: 0.5 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function addPopup(x, y, txt, col = '#fde047') {
+      popups.push({ x, y, txt, col, life: 0.9 });
+    }
+
+    function triggerBombExplosion(bx, by) {
+      SFX.boom();
+      shakePower = 16;
+      shockwaves.push({ x: bx, y: by, r: 16, maxR: 185, life: 0.38 });
+      spawnParticles(bx, by, '#ffffff', 26, 7);
+      spawnParticles(bx, by, '#f97316', 18, 6);
+
+      const radius = 185;
+      Composite.allBodies(engine.world).forEach(b => {
+        if (b.isStatic) return;
+        const dx = b.position.x - bx;
+        const dy = b.position.y - by;
+        const dist = Math.hypot(dx, dy);
+        if (dist < radius && dist > 1) {
+          const f = 1 - dist / radius;
+          Body.applyForce(b, b.position, { x: (dx / dist) * 0.28 * f, y: (dy / dist) * 0.28 * f - 0.09 * f });
+          damageBody(b, 34 * f);
+        }
+      });
+    }
+
+    function triggerFlightSkill() {
+      if (state !== 'FLY' || !currentBall || !currentBall.body || skillTriggered) return;
+      const skill = currentBall.skill;
+      if (!BALL_SKILLS[skill].hasActive) return;
+      skillTriggered = true;
+
+      const b = currentBall.body;
+      const vx = b.velocity.x, vy = b.velocity.y;
+      const speed = Math.hypot(vx, vy);
+      const baseAngle = Math.atan2(vy, vx);
+
+      if (skill === 'split') {
+        SFX.split();
+        spawnParticles(b.position.x, b.position.y, '#7dd3fc', 16, 5);
+        [-0.22, 0.22].forEach(dAng => {
+          const sub = Bodies.circle(b.position.x, b.position.y + dAng * 40, 14, {
+            density: 0.0044, restitution: 0.3, friction: 0.45
+          });
+          Body.setVelocity(sub, {
+            x: Math.cos(baseAngle + dAng) * Math.max(13, speed * 1.15),
+            y: Math.sin(baseAngle + dAng) * Math.max(13, speed * 1.15)
+          });
+          bodiesMeta.set(sub.id, { kind: 'ball', skill: 'split', r: 14 });
+          World.add(engine.world, sub);
+          extraBalls.push(sub);
+        });
+        addPopup(b.position.x, b.position.y - 26, '🔱 一分为三！', '#38bdf8');
+      } else if (skill === 'bomb') {
+        triggerBombExplosion(b.position.x, b.position.y);
+        World.remove(engine.world, b);
+        bodiesMeta.delete(b.id);
+        currentBall.body = null;
+        addPopup(b.position.x, b.position.y - 30, '💥 爆裂冲击！', '#f97316');
+      } else if (skill === 'dash') {
+        SFX.dash();
+        Body.setVelocity(b, { x: Math.max(18, vx * 2.25), y: vy * 0.25 });
+        spawnParticles(b.position.x, b.position.y, '#fde047', 18, 5);
+        addPopup(b.position.x, b.position.y - 26, '⚡ 极速撞击！', '#fde047');
+      } else if (skill === 'hail') {
+        SFX.hail();
+        spawnParticles(b.position.x, b.position.y, '#a5b4fc', 16, 5);
+        [-45, -15, 15, 45].forEach(ox => {
+          const sub = Bodies.circle(b.position.x + ox, b.position.y + 10, 13, {
+            density: 0.0048, restitution: 0.25, friction: 0.5
+          });
+          Body.setVelocity(sub, { x: 1.5, y: 12 + Math.random() * 4 });
+          bodiesMeta.set(sub.id, { kind: 'ball', skill: 'hail', r: 13 });
+          World.add(engine.world, sub);
+          extraBalls.push(sub);
+        });
+        addPopup(b.position.x, b.position.y - 26, '🌨️ 冰雹降临！', '#a5b4fc');
+      }
+      updateSkillDockUI();
+    }
+
+    function damageBody(body, dmg) {
+      const meta = bodiesMeta.get(body.id);
+      if (!meta) return;
+      if (meta.kind === 'block') {
+        meta.hp -= dmg;
+        if (meta.hp <= 0) {
+          World.remove(engine.world, body);
+          bodiesMeta.delete(body.id);
+          score += meta.matType === 'stone' ? 120 : 60;
+          if (meta.matType === 'ice') {
+            SFX.ice();
+            spawnParticles(body.position.x, body.position.y, '#bae6fd', 12, 5);
+          } else {
+            SFX.wood();
+            spawnParticles(body.position.x, body.position.y, '#b45309', 10, 5);
+          }
+          updateHUD();
+        }
+      } else if (meta.kind === 'ghost') {
+        meta.hp -= dmg;
+        meta.dizzy = true;
+        if (meta.hp <= 0) {
+          const gc = GHOST_COLORS[meta.colorIdx];
+          World.remove(engine.world, body);
+          bodiesMeta.delete(body.id);
+          SFX.pop();
+          score += 500;
+          spawnParticles(body.position.x, body.position.y, gc.main, 16, 6);
+          addPopup(body.position.x, body.position.y - 16, '+500', gc.main);
+          updateHUD();
+        }
+      }
+    }
+
+    Events.on(engine, 'collisionStart', event => {
+      if (spawnGrace > 0) return;
+      event.pairs.forEach(pair => {
+        const { bodyA, bodyB } = pair;
+        const mA = bodiesMeta.get(bodyA.id);
+        const mB = bodiesMeta.get(bodyB.id);
+        if (!mA || !mB) return;
+
+        const impact = Math.hypot(bodyA.velocity.x - bodyB.velocity.x, bodyA.velocity.y - bodyB.velocity.y);
+
+        if ((mA.kind === 'ball' && mA.skill === 'bomb' && !skillTriggered) ||
+            (mB.kind === 'ball' && mB.skill === 'bomb' && !skillTriggered)) {
+          if (impact > 2.2) {
+            setTimeout(() => {
+              if (state === 'FLY' && currentBall?.skill === 'bomb' && !skillTriggered && currentBall.body) {
+                skillTriggered = true;
+                triggerBombExplosion(currentBall.body.position.x, currentBall.body.position.y);
+                World.remove(engine.world, currentBall.body);
+                bodiesMeta.delete(currentBall.body.id);
+                currentBall.body = null;
+                updateSkillDockUI();
+              }
+            }, 380);
+          }
+        }
+
+        if (impact < 2.2) return;
+        const isBallA = mA.kind === 'ball', isBallB = mB.kind === 'ball';
+        if (mA.kind === 'block' || mA.kind === 'ghost') {
+          const mult = isBallB ? (mB.skill === 'heavy' ? 3.5 : 2.1) : 1.0;
+          damageBody(bodyA, impact * mult);
+        }
+        if (mB.kind === 'block' || mB.kind === 'ghost') {
+          const mult = isBallA ? (mA.skill === 'heavy' ? 3.5 : 2.1) : 1.0;
+          damageBody(bodyB, impact * mult);
+        }
+      });
+    });
+
+    // =========================================================================
+    // 8. 手机端高容错瞄准 & 触发交互
+    // =========================================================================
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const zoom = getCamZoom();
       return {
-        type: t,
-        side: Math.random() < 0.5 ? -1 : 1,
-        text: 'CHAOYAN',
-        isMilestone: false
+        x: (clientX - rect.left - rect.width / 2) / zoom + camX,
+        y: (clientY - rect.top - rect.height / 2) / zoom + camY
       };
     }
-    return null;
-  }
 
-  function createNextBlock() {
-    if (floorCount >= MAX_FLOORS) return;
-    const fIdx = floorCount;
-    const w = getLayerWidth(fIdx);
-    const brand = decideBrandForFloor(fIdx + 1);
-    const bulbs = [
-      { rx: -0.32 + Math.random() * 0.14, col: Math.random() < 0.5 ? '#ef4444' : '#facc15' },
-      { rx: 0.18 + Math.random() * 0.14, col: Math.random() < 0.5 ? '#38bdf8' : '#facc15' }
-    ];
-    activeBlock = { floor: fIdx + 1, w, h: 28, brand, bulbs, x: LW / 2, y: 120 };
-  }
-
-  function resetGame() {
-    stack = [];
-    debris = [];
-    particles = [];
-    fireworks = [];
-    popups = [];
-    floorCount = 0;
-    score = 0;
-    combo = 0;
-    lives = 3;
-    tiltLean = 0;
-    swayAmp = 0;
-    swayPhase = 0;
-    currentSway = 0;
-    camY = 0;
-    targetCamY = 0;
-    swingTime = 0;
-    fallingBlock = null;
-    starLandingY = null;
-    nextBrandFloor = 3 + Math.floor(Math.random() * 2);
-    brandTypeIdx = 0;
-
-    createNextBlock();
-    updateHUD();
-  }
-
-  function updateHUD() {
-    document.getElementById('floorText').textContent = floorCount;
-    document.getElementById('scoreText').textContent = score;
-    document.getElementById('bestText').textContent = bestFloors;
-    document.getElementById('livesText').textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
-  }
-
-  function updateTiltMeter() {
-    const clamped = Math.max(-1, Math.min(1, currentSway));
-    const dot = document.getElementById('tiltDot');
-    const st = document.getElementById('tiltStatus');
-    dot.style.left = `calc(${50 + clamped * 44}% - 6px)`;
-    const absS = Math.abs(clamped);
-    if (absS < 0.4 && swayAmp < 0.25) {
-      dot.style.background = '#4ade80';
-      st.style.color = '#4ade80';
-      st.textContent = '稳如泰山';
-    } else if (absS < 0.72) {
-      dot.style.background = '#facc15';
-      st.style.color = '#facc15';
-      st.textContent = swayAmp > 0.3 ? '左右晃动中' : (clamped > 0 ? '略向右偏' : '略向左偏');
-    } else {
-      dot.style.background = '#ef4444';
-      st.style.color = '#fca5a5';
-      st.textContent = '⚠️ 即将塌掉!';
-    }
-  }
-
-  let warnTimer = null;
-  function showBanner(msg) {
-    const el = document.getElementById('warnBanner');
-    el.textContent = msg;
-    el.style.opacity = '1';
-    clearTimeout(warnTimer);
-    warnTimer = setTimeout(() => { el.style.opacity = '0'; }, 1700);
-  }
-
-  function spawnSparkles(x, y, col, count = 12) {
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 40 + Math.random() * 110;
-      particles.push({
-        x, y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 30,
-        size: 2 + Math.random() * 3,
-        col,
-        life: 0.45 + Math.random() * 0.25
-      });
-    }
-  }
-
-  function addPopup(x, y, text, col = '#fde047') {
-    popups.push({ x, y, text, col, life: 0.85 });
-  }
-
-  function getVisualAngle() {
-    return currentSway * 0.17;
-  }
-
-  function getStackBlockScreenPos(idx) {
-    const b = stack[idx];
-    const groundY = LH - 64 + camY;
-    const targetScreenY = groundY - 34 - (idx + 1) * LAYER_H;
-    const ang = getVisualAngle();
-    // 越靠上层摆动位移越大（体现下层不稳导致整棵树剧烈晃动）
-    const ratio = (idx + 1) / Math.max(8, stack.length);
-    const flexFactor = Math.pow(ratio, 1.15) * (idx + 1) * 4.8;
-    const x = b.baseX + Math.sin(ang) * flexFactor;
-    const rot = ang * ratio;
-    return { x, y: targetScreenY, rot };
-  }
-
-  // =========================================================================
-  // 4. 点击放下与倒塌判定
-  // =========================================================================
-  function handleTap() {
-    if (state !== 'PLAYING' || !activeBlock || fallingBlock) return;
-    SFX.drop();
-    fallingBlock = { ...activeBlock, vy: 160 };
-    activeBlock = null;
-  }
-
-  canvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    handleTap();
-  });
-  window.addEventListener('keydown', e => {
-    if (e.key === ' ' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      handleTap();
-    }
-  });
-
-  function triggerCollapse(reasonMsg = '💥 圣诞树晃动太剧烈，整棵塌掉啦！') {
-    if (state === 'COLLAPSE' || state === 'OVER') return;
-    state = 'COLLAPSE';
-    SFX.collapse();
-    showBanner(reasonMsg);
-    const dir = currentSway >= 0 ? 1 : -1;
-
-    stack.forEach((b, idx) => {
-      const pos = getStackBlockScreenPos(idx);
-      const factor = (idx + 1) / Math.max(1, stack.length);
-      debris.push({
-        ...b,
-        x: pos.x,
-        y: pos.y,
-        rot: pos.rot,
-        vx: dir * (40 + factor * 165) + (Math.random() - 0.5) * 65,
-        vy: -55 - Math.random() * 95,
-        vRot: dir * (1.6 + Math.random() * 3.8)
-      });
-    });
-    stack = [];
-
-    setTimeout(() => {
-      endGame(false);
-    }, 1350);
-  }
-
-  function endGame(isWin) {
-    state = isWin ? 'WIN' : 'OVER';
-    if (floorCount > bestFloors) {
-      bestFloors = floorCount;
-      localStorage.setItem('chaoyan_tree100_best', bestFloors);
-    }
-    updateHUD();
-    drawStageGhost('modalGhostCanvas', !isWin);
-
-    document.getElementById('endFloors').textContent = `${floorCount} 层`;
-    document.getElementById('endScore').textContent = score;
-
-    if (isWin) {
-      document.getElementById('endTitle').textContent = '🎄 100层圣诞树圆满封顶！';
-      document.getElementById('endDesc').innerHTML =
-        `太强了！你和 <b>CHAOYAN</b> 一起堆出了整整 <b>100 层</b> 的梦幻圣诞树！快发到群里炫耀一下吧~`;
-      document.getElementById('endRetryBtn').textContent = '再堆一棵 🔄';
-    } else {
-      document.getElementById('endTitle').textContent = '哎呀，圣诞树晃倒啦！';
-      document.getElementById('endDesc').innerHTML =
-        `本次成功堆到了 <b>${floorCount} 层</b>！<br>下层堆偏会引发剧烈晃动，尽量对齐或反方向垫一块稳住哦~`;
-      document.getElementById('endRetryBtn').textContent = '再来一局 🎄';
-    }
-
-    document.getElementById('endShareBtn').textContent = '复制战绩发群里 📋';
-    document.getElementById('endOverlay').classList.remove('hidden');
-  }
-
-  document.getElementById('startBtn').onclick = () => {
-    document.getElementById('startOverlay').classList.add('hidden');
-    resetGame();
-    state = 'PLAYING';
-    SFX.drop();
-  };
-
-  document.getElementById('endRetryBtn').onclick = () => {
-    document.getElementById('endOverlay').classList.add('hidden');
-    resetGame();
-    state = 'PLAYING';
-  };
-
-  document.getElementById('restartBtn').onclick = e => {
-    e.stopPropagation();
-    document.getElementById('startOverlay').classList.add('hidden');
-    document.getElementById('endOverlay').classList.add('hidden');
-    resetGame();
-    state = 'PLAYING';
-  };
-
-  document.getElementById('endShareBtn').onclick = () => {
-    const txt = floorCount >= 100
-      ? `🎄我在《CHAOYAN · 堆一堆圣诞树》成功堆满 100 层！得分 ${score}，快来挑战！`
-      : `🎄我在《CHAOYAN · 堆一堆圣诞树》堆到了第 ${floorCount} 层（得分 ${score}）！看看你能堆几层别弄塌~`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => {
-        document.getElementById('endShareBtn').textContent = '已复制战绩！去微信粘贴 ✅';
-      }).catch(() => alert(txt));
-    } else {
-      alert('请长按复制战绩：\n' + txt);
-    }
-  };
-
-  // =========================================================================
-  // 5. 物理更新（含下层不稳动态摇晃+随时可能晃倒机制）
-  // =========================================================================
-  const snowBg = Array.from({ length: 45 }, () => ({
-    x: Math.random() * LW,
-    y: Math.random() * 800,
-    r: 1.2 + Math.random() * 2.2,
-    vy: 26 + Math.random() * 34,
-    vx: -10 + Math.random() * 20
-  }));
-
-  function update(dt) {
-    swingTime += dt;
-
-    snowBg.forEach(s => {
-      s.y += s.vy * dt;
-      s.x += s.vx * dt;
-      if (s.y > LH) { s.y = -5; s.x = Math.random() * LW; }
-      if (s.x < 0) s.x = LW;
-      if (s.x > LW) s.x = 0;
-    });
-
-    camY += (targetCamY - camY) * Math.min(1, dt * 6);
-
-    particles = particles.filter(p => {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt;
-      return p.life > 0;
-    });
-    popups = popups.filter(p => {
-      p.y -= 32 * dt; p.life -= dt;
-      return p.life > 0;
-    });
-    fireworks = fireworks.filter(p => {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt;
-      return p.life > 0;
-    });
-    debris.forEach(d => {
-      d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 760 * dt; d.rot += d.vRot * dt;
-    });
-
-    if (state === 'WIN' && starLandingY !== null) {
-      const topPos = getStackBlockScreenPos(stack.length - 1);
-      const targetStarY = topPos.y - 26;
-      if (starLandingY < targetStarY) starLandingY = Math.min(targetStarY, starLandingY + 140 * dt);
-      if (Math.random() < 0.08) {
-        const fx = 50 + Math.random() * (LW - 100);
-        const fy = 90 + Math.random() * 180;
-        const cols = ['#fde047', '#ef4444', '#4ade80', '#38bdf8'];
-        const col = cols[Math.floor(Math.random() * cols.length)];
-        for (let k = 0; k < 18; k++) {
-          const a = (k / 18) * Math.PI * 2;
-          const sp = 60 + Math.random() * 80;
-          fireworks.push({ x: fx, y: fy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col, life: 0.9 });
-        }
-      }
-      return;
-    }
-
-    if (state !== 'PLAYING') return;
-
-    // 实时计算“下层不稳引发的动态左右晃动”
-    const swayFreq = 2.2 + Math.min(1.6, stack.length * 0.025);
-    swayPhase += swayFreq * dt;
-    // 随层数增高，有一点自然微风摆动，加上下层堆偏累积的剧烈晃动
-    const effectiveAmp = stack.length >= 2 ? swayAmp : 0;
-    currentSway = tiltLean + Math.sin(swayPhase) * effectiveAmp;
-    updateTiltMeter();
-
-    // 即使在等下一块期间，如果下层太不稳导致实时晃动冲破极限，也会直接晃塌！
-    if (stack.length >= 3 && Math.abs(currentSway) >= 1.0) {
-      triggerCollapse('💥 下层结构太不稳，圣诞树晃倒啦！');
-      return;
-    }
-
-    // 1. 吊绳温和左右摇摆
-    if (activeBlock) {
-      const omega = Math.min(2.55, 1.58 + floorCount * 0.01);
-      const amp = Math.min(0.45, 0.35 + floorCount * 0.001);
-      swingAngle = Math.sin(swingTime * omega) * amp;
-      activeBlock.x = LW / 2 + Math.sin(swingAngle) * ROPE_LEN;
-      activeBlock.y = -12 + Math.cos(swingAngle) * ROPE_LEN;
-    }
-
-    // 2. 正在下落的树层碰撞与受力分析
-    if (fallingBlock) {
-      fallingBlock.vy += 1550 * dt;
-      fallingBlock.y += fallingBlock.vy * dt;
-
-      const groundY = LH - 64 + camY;
-      let targetY, targetBaseX, refVisualX, refWidth;
-      if (stack.length === 0) {
-        targetY = groundY - 34 - LAYER_H;
-        targetBaseX = LW / 2;
-        refVisualX = LW / 2;
-        refWidth = 172;
-      } else {
-        const topPos = getStackBlockScreenPos(stack.length - 1);
-        targetY = topPos.y - LAYER_H;
-        targetBaseX = stack[stack.length - 1].baseX;
-        refVisualX = topPos.x;
-        refWidth = stack[stack.length - 1].w;
-      }
-
-      if (fallingBlock.y >= targetY) {
-        const dx = fallingBlock.x - refVisualX;
-        const absDx = Math.abs(dx);
-        const catchLimit = refWidth * 0.56;
-
-        if (absDx > catchLimit) {
-          SFX.miss();
-          combo = 0;
-          lives--;
-          debris.push({
-            ...fallingBlock,
-            y: targetY,
-            rot: 0,
-            vx: (dx > 0 ? 1 : -1) * 75,
-            vy: 80,
-            vRot: (dx > 0 ? 1 : -1) * 3.5
-          });
-          fallingBlock = null;
-          updateHUD();
-
-          if (lives <= 0) {
-            triggerCollapse('💔 失误三次，圣诞树失去平衡倒下啦！');
-          } else {
-            showBanner(`哎呀没放上去！还剩 ${lives} 次机会`);
-            createNextBlock();
-          }
-          return;
-        }
-
-        let placedBaseX = targetBaseX + dx;
-        const isPerfect = absDx <= 9.5;
-
-        if (isPerfect) {
-          placedBaseX = targetBaseX;
-          combo++;
-          // PERFECT 对齐显著稳住下方晃动并回正！
-          tiltLean *= 0.72;
-          swayAmp = Math.max(0.03, swayAmp * 0.58);
-          score += 100 + combo * 30;
-          SFX.perfect(combo);
-          spawnSparkles(refVisualX, targetY, '#fde047', 16);
-          addPopup(refVisualX, targetY - 12, combo > 1 ? `PERFECT x${combo}!` : 'PERFECT!', '#fde047');
+    canvas.addEventListener('pointerdown', e => {
+      if (state === 'AIM' && currentBall) {
+        const w = screenToWorld(e.clientX, e.clientY);
+        if (Math.hypot(w.x - SLING_X, w.y - SLING_Y) < 115) {
+          isDraggingSling = true;
+          zoomInspect = false;
+          document.getElementById('camBtn').textContent = '🔭 放大看';
+          updatePull(w.x, w.y);
         } else {
-          combo = 0;
-          const ratio = dx / (refWidth * 0.5); // -1.12 .. +1.12
-          tiltLean += ratio * 0.25;
-          // 放偏了会给下层积累额外摇晃能量，如果偏太多会明显开始晃动！
-          swayAmp = Math.min(0.95, swayAmp + Math.abs(ratio) * 0.16 + 0.02);
-          score += 50;
-          SFX.land();
-          spawnSparkles(fallingBlock.x, targetY + 10, '#86efac', 7);
+          isPanningSky = true;
+          panLastX = e.clientX;
         }
+      } else if (state === 'FLY') {
+        triggerFlightSkill();
+      }
+    });
 
-        // CHAOYAN 品牌层互动
-        if (fallingBlock.brand) {
-          SFX.brand();
-          if (fallingBlock.brand.isMilestone) {
-            tiltLean *= 0.7;
-            swayAmp *= 0.65;
-            addPopup(fallingBlock.x, targetY - 26, `👻 ${fallingBlock.brand.text}`, '#4ade80');
-          } else {
-            addPopup(fallingBlock.x, targetY - 26, `👻 CHAOYAN 品牌特邀 +100`, '#fca5a5');
-            score += 100;
-          }
+    // 点击底部技能提示栏也能直接触发技能！
+    document.getElementById('skillDock').addEventListener('pointerdown', e => {
+      if (e.target.id === 'skipBtn') return;
+      if (state === 'FLY') triggerFlightSkill();
+    });
+
+    document.getElementById('skipBtn').onclick = () => {
+      if (state === 'FLY') finishCurrentShot();
+    };
+
+    function updatePull(wx, wy) {
+      let dx = wx - SLING_X, dy = wy - SLING_Y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > MAX_PULL) { dx = (dx / dist) * MAX_PULL; dy = (dy / dist) * MAX_PULL; }
+      if (SLING_Y + dy > GROUND_Y - 18) dy = GROUND_Y - 18 - SLING_Y;
+      pullPos = { x: SLING_X + dx, y: SLING_Y + dy };
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (isDraggingSling) {
+        const w = screenToWorld(e.clientX, e.clientY);
+        updatePull(w.x, w.y);
+      } else if (isPanningSky && state === 'AIM') {
+        const dx = (e.clientX - panLastX) / getCamZoom();
+        panLastX = e.clientX;
+        targetCamX = Math.max(240, Math.min(760, targetCamX - dx));
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isPanningSky = false;
+      if (!isDraggingSling) return;
+      isDraggingSling = false;
+
+      const dx = SLING_X - pullPos.x, dy = SLING_Y - pullPos.y;
+      if (Math.hypot(dx, dy) < 16) {
+        pullPos = { x: SLING_X, y: SLING_Y };
+        return;
+      }
+
+      const spec = currentBall.spec;
+      const body = Bodies.circle(pullPos.x, pullPos.y, spec.r, {
+        density: spec.density, restitution: 0.34, friction: 0.55, frictionAir: 0.0022
+      });
+      Body.setVelocity(body, { x: dx * LAUNCH_MULT, y: dy * LAUNCH_MULT });
+      bodiesMeta.set(body.id, { kind: 'ball', skill: currentBall.skill, r: spec.r });
+      World.add(engine.world, body);
+
+      currentBall.body = body;
+      currentBall.launched = true;
+      state = 'FLY';
+      flightTimer = 0;
+      settleTimer = 0;
+      SFX.launch();
+      updateSkillDockUI();
+    });
+
+    document.getElementById('camBtn').onclick = () => {
+      if (state !== 'AIM') return;
+      zoomInspect = !zoomInspect;
+      targetCamX = zoomInspect ? 635 : getDefaultCamX();
+      document.getElementById('camBtn').textContent = zoomInspect ? '🎯 复原视野' : '🔭 放大看';
+    };
+
+    document.getElementById('retryTopBtn').onclick = () => {
+      document.getElementById('overlay').classList.add('hidden');
+      loadLevel(currentLevel, false);
+    };
+
+    function finishCurrentShot() {
+      [currentBall?.body, ...extraBalls].forEach(b => {
+        if (b && bodiesMeta.has(b.id)) {
+          World.remove(engine.world, b);
+          bodiesMeta.delete(b.id);
         }
+      });
+      extraBalls = [];
+      if (getAliveGhostsCount() === 0) showResultModal(true);
+      else if (snowQueue.length === 0) showResultModal(false);
+      else prepareNextSnowball();
+    }
 
-        stack.push({ ...fallingBlock, baseX: placedBaseX });
-        floorCount = stack.length;
-        fallingBlock = null;
+    function showResultModal(isWin) {
+      state = isWin ? 'WIN' : 'OVER';
+      const card = document.getElementById('modalCard');
+      const starsRow = document.getElementById('starsRow');
+      const blessing = document.getElementById('winBlessing');
+      const legend = document.getElementById('skillLegend');
+      const pBtn = document.getElementById('modalPrimaryBtn');
+      const sBtn = document.getElementById('modalSecondaryBtn');
 
-        if (stack.length >= 6) {
-          targetCamY = (stack.length - 5) * LAYER_H;
-        }
+      legend.classList.add('hidden');
+      card.classList.remove('grand-win');
+      blessing.classList.add('hidden');
+
+      if (isWin) {
+        const bonus = snowQueue.length * 1000;
+        score += bonus;
         updateHUD();
+        const stars = snowQueue.length >= 2 ? 3 : (snowQueue.length === 1 ? 2 : 1);
+        starsRow.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        starsRow.classList.remove('hidden');
 
-        // 落地瞬间的最大倾角检测
-        currentSway = tiltLean + Math.sin(swayPhase) * (stack.length >= 2 ? swayAmp : 0);
-        if (Math.abs(currentSway) >= 1.0) {
-          triggerCollapse();
-          return;
-        }
-        if (swayAmp > 0.36 || Math.abs(currentSway) >= 0.7) {
-          showBanner('⚠️ 下层晃动变大啦！快对齐或向反方向垫一块稳住！');
-        }
-
-        if (floorCount >= MAX_FLOORS) {
-          state = 'WIN';
-          tiltLean = 0;
-          swayAmp = 0;
-          currentSway = 0;
-          starLandingY = 40;
+        if (currentLevel < LEVELS.length - 1) {
           SFX.win();
-          setTimeout(() => endGame(true), 2400);
+          document.getElementById('modalTag').textContent = `第 ${currentLevel + 1} / 10 关通过`;
+          document.getElementById('modalTitle').textContent = `🎉 过关啦！`;
+          document.getElementById('modalDesc').innerHTML = `剩余雪球奖励 +${bonus} 分｜总分 <b>${score}</b>`;
+          pBtn.textContent = `挑战第 ${currentLevel + 2} 关 ▶`;
+          pBtn.onclick = () => {
+            document.getElementById('overlay').classList.add('hidden');
+            loadLevel(currentLevel + 1, true);
+          };
+          sBtn.classList.remove('hidden');
+          sBtn.onclick = () => {
+            document.getElementById('overlay').classList.add('hidden');
+            loadLevel(currentLevel, false);
+          };
         } else {
-          createNextBlock();
+          // 通关第10关终极画面！
+          SFX.grandWin();
+          card.classList.add('grand-win');
+          document.getElementById('modalTag').textContent = `全部 10 关圆满通关`;
+          document.getElementById('modalTitle').textContent = `🏆 CHAOYAN扔雪球制霸！`;
+          blessing.classList.remove('hidden');
+          blessing.textContent = '✨ 恭喜你，开启幸运的一年 ✨';
+          document.getElementById('modalDesc').innerHTML = `你成功突破了全部 10 座冰雪木屋堡垒！<br>最终总得分：<b>${score}</b>`;
+          pBtn.textContent = '再玩一遍 ❄️';
+          pBtn.onclick = () => {
+            document.getElementById('overlay').classList.add('hidden');
+            loadLevel(0, false);
+          };
+          sBtn.classList.add('hidden');
         }
+      } else {
+        starsRow.classList.add('hidden');
+        document.getElementById('modalTag').textContent = `第 ${currentLevel + 1} / 10 关`;
+        document.getElementById('modalTitle').textContent = '雪球用光啦！😅';
+        document.getElementById('modalDesc').innerHTML = `还差 <b>${getAliveGhostsCount()}</b> 个小幽灵没砸倒！<br>记住起飞后点击屏幕释放技能雪球哦~`;
+        pBtn.textContent = '重玩本关 🔄';
+        pBtn.onclick = () => {
+          document.getElementById('overlay').classList.add('hidden');
+          loadLevel(currentLevel, false);
+        };
+        sBtn.classList.add('hidden');
       }
-    }
-  }
-
-  // =========================================================================
-  // 6. 渲染
-  // =========================================================================
-  function drawBackground() {
-    const p = Math.min(1, floorCount / 85);
-    const r = Math.round(16 - p * 8);
-    const g = Math.round(30 - p * 14);
-    const b = Math.round(58 - p * 16);
-    const grad = ctx.createLinearGradient(0, 0, 0, LH);
-    grad.addColorStop(0, '#070b18');
-    grad.addColorStop(1, `rgb(${r},${g},${b})`);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, LW, LH);
-
-    for (let i = 0; i < 36; i++) {
-      const sx = (i * 73 + 19) % LW;
-      const sy = ((i * 59 + camY * 0.12) % (LH * 0.85));
-      const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(swingTime * 2 + i));
-      ctx.fillStyle = `rgba(255, 250, 210, ${twinkle * (0.4 + p * 0.6)})`;
-      ctx.fillRect(sx, sy, i % 4 === 0 ? 2.5 : 1.5, i % 4 === 0 ? 2.5 : 1.5);
+      document.getElementById('overlay').classList.remove('hidden');
     }
 
-    if (floorCount > 25) {
-      const alpha = Math.min(0.24, (floorCount - 25) * 0.005);
-      ctx.fillStyle = `rgba(52, 211, 153, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(LW * 0.5 + Math.sin(swingTime * 0.4) * 40, 140, 220, 45, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    document.getElementById('modalPrimaryBtn').onclick = () => {
+      document.getElementById('overlay').classList.add('hidden');
+      loadLevel(0, false);
+    };
 
-    const groundY = LH - 64 + camY;
-    if (groundY < LH + 120) {
-      ctx.fillStyle = '#13273d';
-      ctx.beginPath();
-      ctx.moveTo(0, groundY); ctx.lineTo(70, groundY - 75); ctx.lineTo(170, groundY - 25);
-      ctx.lineTo(290, groundY - 90); ctx.lineTo(LW, groundY - 30); ctx.lineTo(LW, groundY);
-      ctx.fill();
-
-      [[22, groundY - 36], [LW - 64, groundY - 40]].forEach(([hx, hy]) => {
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(hx, hy, 42, 36);
-        ctx.fillStyle = '#fbbf24'; ctx.fillRect(hx + 8, hy + 10, 10, 10); ctx.fillRect(hx + 24, hy + 10, 10, 10);
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath(); ctx.moveTo(hx - 6, hy); ctx.lineTo(hx + 21, hy - 18); ctx.lineTo(hx + 48, hy); ctx.fill();
-      });
-
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, groundY, LW, 80);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, groundY, LW, 12);
-
-      const tx = LW / 2;
-      ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 16, groundY - 36, 32, 36);
-      ctx.fillStyle = '#451a03'; ctx.fillRect(tx - 16, groundY - 36, 8, 36);
-
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(tx - 46, groundY - 20, 22, 20);
-      ctx.fillStyle = '#facc15'; ctx.fillRect(tx - 37, groundY - 20, 4, 20);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(tx + 24, groundY - 16, 20, 16);
-      ctx.fillStyle = '#fde047'; ctx.fillRect(tx + 32, groundY - 16, 4, 16);
-    }
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    snowBg.forEach(s => {
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-    });
-  }
-
-  function drawTreeLayer(b, x, y, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y + b.h / 2);
-    ctx.rotate(rot);
-
-    const hw = b.w / 2;
-    const hh = b.h / 2;
-    const topHw = hw * 0.88;
-
-    ctx.beginPath();
-    ctx.moveTo(-topHw, -hh);
-    ctx.lineTo(topHw, -hh);
-    ctx.lineTo(hw, hh);
-    const waves = 4;
-    for (let i = waves; i >= 0; i--) {
-      const wx = -hw + (i / waves) * b.w;
-      const wy = hh + (i % 2 === 1 ? 3 : -1);
-      ctx.lineTo(wx, wy);
-    }
-    ctx.closePath();
-
-    const pGrad = ctx.createLinearGradient(0, -hh, 0, hh);
-    pGrad.addColorStop(0, b.brand?.isMilestone ? '#16a34a' : '#22c55e');
-    pGrad.addColorStop(1, '#14532d');
-    ctx.fillStyle = pGrad;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#052e16';
-    ctx.stroke();
-
-    // 积雪
-    ctx.beginPath();
-    ctx.moveTo(-topHw + 1, -hh);
-    ctx.lineTo(topHw - 1, -hh);
-    ctx.lineTo(topHw + 2, -hh + 6);
-    ctx.quadraticCurveTo(0, -hh + 9, -topHw - 2, -hh + 6);
-    ctx.closePath();
-    ctx.fillStyle = '#f8fafc';
-    ctx.fill();
-
-    // 彩灯
-    b.bulbs.forEach((bulb, i) => {
-      const bx = bulb.rx * b.w;
-      const by = 2 + (i % 2) * 3;
-      const glow = 0.65 + 0.35 * Math.sin(swingTime * 5 + b.floor + i);
-      ctx.fillStyle = bulb.col;
-      ctx.globalAlpha = glow;
-      ctx.beginPath();
-      ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    });
-
-    // CHAOYAN 多种形式品牌代言
-    if (b.brand) {
-      const br = b.brand;
-      const s = br.side || 1;
-
-      if (br.type === 'tag') {
-        const tx = s * (hw - 8);
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(tx, 2); ctx.lineTo(tx, 16); ctx.stroke();
-        ctx.fillStyle = '#fef3c7';
-        ctx.strokeStyle = '#b45309';
-        ctx.beginPath();
-        ctx.roundRect(tx - 25, 15, 50, 18, 5);
-        ctx.fill(); ctx.stroke();
-        drawChaoyanGhost(ctx, tx - 14, 24, 0.2, { santa: false });
-        ctx.fillStyle = '#991b1b';
-        ctx.font = 'bold 8px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('CHAOYAN', tx - 5, 27);
-      } else if (br.type === 'banner') {
-        const bw = Math.min(b.w - 14, 86);
-        ctx.fillStyle = '#dc2626';
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.roundRect(-bw / 2, -3, bw, 14, 4);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fef08a';
-        ctx.font = 'bold 8.5px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('★ CHAOYAN ★', 0, 7);
-      } else if (br.type === 'peek') {
-        ctx.fillStyle = '#052e16';
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 16, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(0, -1, 15, 13, 0, 0, Math.PI * 2);
-        ctx.clip();
-        drawChaoyanGhost(ctx, 0, 6, 0.34, { santa: false });
-        ctx.restore();
-      } else if (br.type === 'plush') {
-        const px = s * (topHw - 12);
-        drawChaoyanGhost(ctx, px, -18, 0.31, { santa: true, shadow: false });
-      } else if (br.type === 'neon') {
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.roundRect(-34, -4, 68, 15, 4);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = Math.floor(swingTime * 4) % 2 === 0 ? '#fde047' : '#ffffff';
-        ctx.font = 'bold 9px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('CHAOYAN', 0, 7);
-      } else if (br.type === 'plaque') {
-        const pw = Math.min(b.w - 10, 106);
-        ctx.fillStyle = '#facc15';
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.roundRect(-pw / 2, -5, pw, 16, 5);
-        ctx.fill(); ctx.stroke();
-        drawChaoyanGhost(ctx, -pw / 2 + 11, -16, 0.28, { santa: true });
-        ctx.fillStyle = '#78350f';
-        ctx.font = 'bold 8.5px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`CHAOYAN · ${b.floor}层`, 3, 6);
-      }
-    }
-
-    ctx.restore();
-  }
-
-  function render() {
-    ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, 0, 0);
-    drawBackground();
-
-    for (let i = 0; i < stack.length; i++) {
-      const pos = getStackBlockScreenPos(i);
-      if (pos.y > LH + 60 || pos.y < -60) continue;
-      drawTreeLayer(stack[i], pos.x, pos.y, pos.rot);
-    }
-
-    if (state === 'PLAYING' && activeBlock) {
-      const pivotX = LW / 2;
-      const pivotY = -12;
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(pivotX, pivotY);
-      ctx.lineTo(activeBlock.x, activeBlock.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(activeBlock.x, activeBlock.y - 2, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      drawTreeLayer(activeBlock, activeBlock.x, activeBlock.y, swingAngle * 0.35);
-    }
-
-    if (fallingBlock) {
-      drawTreeLayer(fallingBlock, fallingBlock.x, fallingBlock.y, 0);
-    }
-
-    debris.forEach(d => {
-      drawTreeLayer(d, d.x, d.y, d.rot);
-    });
-
-    if (state === 'WIN' && starLandingY !== null && stack.length > 0) {
-      const topPos = getStackBlockScreenPos(stack.length - 1);
+    // =========================================================================
+    // 9. 精细画面渲染（多层远山、松林、3D木板/冰块/石块、弹弓皮兜）
+    // =========================================================================
+    function drawPineTree(x, baseY, s = 1) {
       ctx.save();
-      ctx.translate(topPos.x, starLandingY);
-      ctx.fillStyle = '#fde047';
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const r = i % 2 === 0 ? 22 : 10;
-        const a = -Math.PI / 2 + (i * Math.PI) / 5;
-        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.translate(x, baseY);
+      ctx.scale(s, s);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(-5, -18, 10, 18);
+      [[28, -16, 22], [22, -32, 20], [15, -46, 18]].forEach(([w, ty, h]) => {
+        ctx.fillStyle = '#0f5132';
+        ctx.beginPath(); ctx.moveTo(-w, ty); ctx.lineTo(0, ty - h); ctx.lineTo(w, ty); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.moveTo(-w * 0.55, ty - h * 0.48); ctx.lineTo(0, ty - h); ctx.lineTo(w * 0.55, ty - h * 0.48); ctx.closePath(); ctx.fill();
+      });
       ctx.restore();
     }
 
-    particles.forEach(p => {
-      ctx.fillStyle = p.col;
-      ctx.globalAlpha = Math.max(0, p.life * 1.5);
-      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-    });
-    fireworks.forEach(p => {
-      ctx.fillStyle = p.col;
-      ctx.globalAlpha = Math.max(0, p.life);
+    function drawBackgroundAndWorld() {
+      // 1. 细腻冬日渐变天空 + 地平线暖光
+      const sky = ctx.createLinearGradient(0, 0, 0, cssH);
+      sky.addColorStop(0, '#1e3a8a');
+      sky.addColorStop(0.45, '#38bdf8');
+      sky.addColorStop(0.74, '#e0f2fe');
+      sky.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const zoom = getCamZoom();
+      ctx.save();
+      ctx.translate(cssW / 2, cssH / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camX, -camY);
+
+      // 2. 多层次远山（带向阳亮面与背阴面）
+      const mountains = [
+        { x: 100, y: 200, w: 220, c1: '#cbd5e1', c2: '#94a3b8' },
+        { x: 420, y: 250, w: 190, c1: '#e2e8f0', c2: '#94a3b8' },
+        { x: 760, y: 170, w: 250, c1: '#f1f5f9', c2: '#64748b' }
+      ];
+      mountains.forEach(m => {
+        ctx.fillStyle = m.c1;
+        ctx.beginPath(); ctx.moveTo(m.x - m.w, GROUND_Y); ctx.lineTo(m.x, m.y); ctx.lineTo(m.x, GROUND_Y); ctx.fill();
+        ctx.fillStyle = m.c2;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + m.w, GROUND_Y); ctx.lineTo(m.x, GROUND_Y); ctx.fill();
+      });
+
+      // 3. 远景雪松树（点缀在弹弓两侧和堡垒后方）
+      [35, 92, 310, 860, 940].forEach((tx, idx) => drawPineTree(tx, GROUND_Y, 0.85 + (idx % 2) * 0.35));
+
+      // 4. 立体雪地地面
+      const gGrad = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 320);
+      gGrad.addColorStop(0, '#f8fafc');
+      gGrad.addColorStop(0.08, '#cbd5e1');
+      gGrad.addColorStop(0.12, '#475569');
+      gGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(-400, GROUND_Y, WORLD_W + 900, 420);
+
+      // 雪地起伏高光边
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-400, GROUND_Y, WORLD_W + 900, 8);
+
+      // 弹弓木台座
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(SLING_X - 28, GROUND_Y - 12, 56, 12);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(SLING_X - 30, GROUND_Y - 14, 60, 4);
+
+      // 弹弓后木叉
+      ctx.strokeStyle = '#6c340e';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+      ctx.moveTo(SLING_X, GROUND_Y - 10);
+      ctx.lineTo(SLING_X, SLING_Y + 36);
+      ctx.lineTo(SLING_X + 18, SLING_Y);
+      ctx.stroke();
 
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 13px sans-serif';
-    popups.forEach(p => {
-      ctx.fillStyle = p.col;
-      ctx.globalAlpha = Math.min(1, p.life * 1.4);
-      ctx.fillText(p.text, p.x, p.y);
-    });
-    ctx.globalAlpha = 1;
-  }
+      // 等待队列立体雪球
+      snowQueue.forEach((sk, i) => {
+        const sp = BALL_SKILLS[sk];
+        draw3DSnowball(ctx, SLING_X - 62 - i * 44, GROUND_Y - sp.r * 0.82, sp.r * 0.82, sk);
+      });
 
-  resetGame();
-  let lastT = performance.now();
-  function loop(now) {
+      // 后股皮筋 & 抛物线预测
+      if (state === 'AIM' && currentBall) {
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(SLING_X + 16, SLING_Y); ctx.lineTo(pullPos.x, pullPos.y); ctx.stroke();
+
+        const dx = SLING_X - pullPos.x, dy = SLING_Y - pullPos.y;
+        if (Math.hypot(dx, dy) > 16) {
+          const vx = dx * LAUNCH_MULT, vy = dy * LAUNCH_MULT;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          for (let step = 1; step <= 14; step++) {
+            const t = step * 3.1;
+            const px = pullPos.x + vx * t;
+            const py = pullPos.y + vy * t + 0.5 * 0.275 * t * t;
+            if (py > GROUND_Y) break;
+            ctx.beginPath(); ctx.arc(px, py, Math.max(2.2, 5 - step * 0.22), 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // 飞行冰雪尾迹
+      trailSnow.forEach(tr => {
+        ctx.fillStyle = `rgba(255, 255, 255, ${tr.life * 0.7})`;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 5. 所有物理刚体绘制（精修立体木板、冰块、石块、旗帜、多彩小幽灵）
+      Composite.allBodies(engine.world).forEach(body => {
+        const meta = bodiesMeta.get(body.id);
+        if (!meta || meta.kind === 'ground') return;
+
+        if (meta.kind === 'block') {
+          ctx.save();
+          ctx.translate(body.position.x, body.position.y);
+          ctx.rotate(body.angle);
+          const { w, h, matType, hp, maxHp, brand, flag, snowTop } = meta;
+
+          if (matType === 'wood') {
+            const wg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+            wg.addColorStop(0, '#d98a3c');
+            wg.addColorStop(1, '#9a541a');
+            ctx.fillStyle = wg;
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+            // 顶部受光高光边
+            ctx.fillStyle = 'rgba(255, 237, 213, 0.35)';
+            ctx.fillRect(-w / 2, -h / 2, w, 3);
+            ctx.strokeStyle = '#5c310e';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+            // 铆钉细节
+            ctx.fillStyle = '#475569';
+            [[-w / 2 + 5, -h / 2 + 5], [w / 2 - 5, -h / 2 + 5], [-w / 2 + 5, h / 2 - 5], [w / 2 - 5, h / 2 - 5]].forEach(([rx, ry]) => {
+              ctx.beginPath(); ctx.arc(rx, ry, 1.8, 0, Math.PI * 2); ctx.fill();
+            });
+          } else if (matType === 'ice') {
+            const ig = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+            ig.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+            ig.addColorStop(1, 'rgba(56, 189, 248, 0.78)');
+            ctx.fillStyle = ig;
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-w / 2, -h / 2, w, h);
+            // 冰面反光斜条
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.25, -h / 2 + 2); ctx.lineTo(0, -h / 2 + 2);
+            ctx.lineTo(-w * 0.25, h / 2 - 2); ctx.lineTo(-w * 0.45, h / 2 - 2);
+            ctx.closePath(); ctx.fill();
+          } else {
+            const sg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+            sg.addColorStop(0, '#94a3b8');
+            sg.addColorStop(1, '#475569');
+            ctx.fillStyle = sg;
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.fillRect(-w / 2, -h / 2, w, 3);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-w / 2, -h / 2, w, h);
+          }
+
+          // 屋顶厚积雪
+          if (snowTop) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(-w / 2 - 1, -h / 2 - 3, w + 2, 7, 3.5);
+            ctx.fill();
+          }
+
+          // CHAOYAN 雕刻木牌
+          if (brand) {
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(-38, -9, 76, 18, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CHAOYAN', 0, 1);
+          }
+
+          // 屋顶飘扬的 CHAOYAN 旗帜
+          if (flag) {
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(w * 0.28, -h / 2); ctx.lineTo(w * 0.28, -h / 2 - 28); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.28, -h / 2 - 28);
+            ctx.lineTo(w * 0.28 + 38, -h / 2 - 20 + Math.sin(globalTick * 6) * 2);
+            ctx.lineTo(w * 0.28, -h / 2 - 12);
+            ctx.closePath(); ctx.fill();
+          }
+
+          // 裂纹
+          if (hp < maxHp * 0.65) {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.22, -h * 0.32); ctx.lineTo(0, 0); ctx.lineTo(w * 0.26, h * 0.25);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (meta.kind === 'ghost') {
+          ctx.save();
+          ctx.translate(body.position.x, body.position.y);
+          ctx.rotate(body.angle);
+          drawChaoyanGhost(ctx, 0, -2, 0.57, GHOST_COLORS[meta.colorIdx], meta.dizzy);
+          ctx.restore();
+        } else if (meta.kind === 'ball') {
+          draw3DSnowball(ctx, body.position.x, body.position.y, meta.r, meta.skill, body.angle);
+        }
+      });
+
+      // 弹弓上的雪球 + 前股皮筋 + 弹弓前木叉
+      if (state === 'AIM' && currentBall) {
+        draw3DSnowball(ctx, pullPos.x, pullPos.y, currentBall.spec.r, currentBall.skill);
+        ctx.strokeStyle = '#5c2808';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(SLING_X - 16, SLING_Y); ctx.lineTo(pullPos.x, pullPos.y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(SLING_X, SLING_Y + 36);
+      ctx.lineTo(SLING_X - 18, SLING_Y);
+      ctx.stroke();
+
+      // 爆炸冲击波 & 碎屑粒子 & 背景雪花
+      shockwaves.forEach(sw => {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${sw.life * 2.2})`;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      particles.forEach(p => {
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = Math.max(0, p.life * 1.4);
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      bgSnow.forEach(s => {
+        ctx.beginPath(); ctx.arc(s.x + Math.sin(globalTick + s.phase) * 8, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.font = 'bold 17px sans-serif';
+      ctx.textAlign = 'center';
+      popups.forEach(p => {
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = Math.min(1, p.life * 1.4);
+        ctx.fillText(p.txt, p.x, p.y);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. 主循环
+    // =========================================================================
+    loadLevel(0, false);
+
+    let lastTime = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.035, (now - lastTime) / 1000);
+      lastTime = now;
+      globalTick += dt;
+
+      if (spawnGrace > 0) spawnGrace -= dt;
+
+      Engine.update(engine, 1000 / 60);
+
+      Composite.allBodies(engine.world).forEach(b => {
+        if (b.isStatic) return;
+        const meta = bodiesMeta.get(b.id);
+        if (!meta) return;
+        if (b.position.x > WORLD_W + 160 || b.position.x < -200 || b.position.y > GROUND_Y + 140) {
+          if (meta.kind === 'ghost') {
+            score += 500;
+            SFX.pop();
+            updateHUD();
+          }
+          World.remove(engine.world, b);
+          bodiesMeta.delete(b.id);
+        }
+      });
+
+      if (state === 'FLY') {
+        flightTimer += dt;
+        const trackBody = currentBall?.body || extraBalls.find(b => bodiesMeta.has(b.id));
+        if (trackBody) {
+          // 添加雪球飞行尾迹
+          if (Math.hypot(trackBody.velocity.x, trackBody.velocity.y) > 4 && Math.random() < 0.65) {
+            trailSnow.push({ x: trackBody.position.x, y: trackBody.position.y, r: 3 + Math.random() * 2.5, life: 0.7 });
+          }
+          const visW = cssW / getCamZoom();
+          const minCam = visW * 0.5 - 35;
+          const maxCam = Math.max(minCam, WORLD_W - visW * 0.5);
+          targetCamX = Math.max(minCam, Math.min(maxCam, trackBody.position.x + 110));
+        }
+
+        if (flightTimer > 1.2) document.getElementById('skipBtn').classList.remove('hidden');
+
+        let moving = false;
+        Composite.allBodies(engine.world).forEach(b => {
+          if (!b.isStatic && b.speed > 0.45) moving = true;
+        });
+
+        if (!moving || flightTimer > 4.6) {
+          settleTimer += dt;
+          if (settleTimer > 0.55 || flightTimer > 5.0) {
+            finishCurrentShot();
+          }
+        } else {
+          settleTimer = 0;
+        }
+      } else if (state === 'AIM') {
+        if (getAliveGhostsCount() === 0) showResultModal(true);
+      }
+
+      // 相机完美适配：确保地面始终停在屏幕下方约 74% 处，不被底部技能提示栏遮挡
+      const zoom = getCamZoom();
+      const visW = cssW / zoom;
+      if (visW >= 820) targetCamX = 465;
+      camX += (targetCamX - camX) * Math.min(1, dt * 6.5);
+      camY = GROUND_Y - (0.24 * cssH) / zoom;
+
+      if (shakePower > 0) {
+        camX += (Math.random() - 0.5) * shakePower;
+        camY += (Math.random() - 0.5) * shakePower;
+        shakePower *= 0.85;
+        if (shakePower < 0.3) shakePower = 0;
+      }
+
+      trailSnow = trailSnow.filter(tr => { tr.life -= dt * 1.6; return tr.life > 0; });
+      particles = particles.filter(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= dt; return p.life > 0; });
+      shockwaves = shockwaves.filter(sw => { sw.r += (sw.maxR - sw.r) * 0.25; sw.life -= dt; return sw.life > 0; });
+      popups = popups.filter(p => { p.y -= 28 * dt; p.life -= dt; return p.life > 0; });
+      bgSnow.forEach(s => { s.y += s.vy * dt; if (s.y > GROUND_Y) { s.y = -10; s.x = Math.random() * WORLD_W; } });
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBackgroundAndWorld();
+    }
+
     requestAnimationFrame(loop);
-    const dt = Math.min(0.04, (now - lastT) / 1000);
-    lastT = now;
-    update(dt);
-    render();
   }
-  requestAnimationFrame(loop);
-})();
 </script>
 </body>
 </html>
